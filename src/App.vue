@@ -6,6 +6,8 @@ import Keypad from './components/Keypad.vue'
 import { SNACKS } from './data/snacks.js'
 import { cabinetGeometry } from './logic/geometry.js'
 import { useFitScale } from './composables/useFitScale.js'
+import { useKeyboard } from './composables/useKeyboard.js'
+import { createGame } from './composables/useGame.js'
 
 const COMPACT_QUERY = '(max-width: 759px)'
 const compact = ref(window.matchMedia(COMPACT_QUERY).matches)
@@ -15,7 +17,12 @@ onMounted(() => mq.addEventListener('change', onMq))
 onBeforeUnmount(() => mq.removeEventListener('change', onMq))
 
 const snacksBySlot = Object.fromEntries(SNACKS.map((s) => [s.slot, s]))
-const stock = ref(Object.fromEntries(SNACKS.map((s) => [s.slot, s.id])))
+const game = createGame({ snacks: SNACKS })
+const { machine } = game
+const timings = computed(() => game.timings())
+const ledAlert = computed(() => !!machine.state.message)
+
+useKeyboard((key) => machine.press(key))
 
 const machineArea = ref(null)
 const geo = computed(() => cabinetGeometry(compact.value))
@@ -33,16 +40,30 @@ const scale = useFitScale(machineArea, () => geo.value)
         :compact="compact"
         :scale="scale"
         :snacks-by-slot="snacksBySlot"
-        :stock="stock"
+        :stock="machine.state.stock"
+        :vending="machine.state.vending"
+        :timings="timings"
       >
         <template #panel>
-          <Keypad variant="panel" />
+          <Keypad
+            variant="panel"
+            :display="machine.display.value"
+            :alert="ledAlert"
+            :busy="machine.busy.value"
+            @press="machine.press"
+          />
         </template>
       </VendingMachine>
     </main>
 
     <section v-if="compact" class="below">
-      <Keypad variant="strip" />
+      <Keypad
+        variant="strip"
+        :display="machine.display.value"
+        :alert="ledAlert"
+        :busy="machine.busy.value"
+        @press="machine.press"
+      />
     </section>
   </div>
 </template>
