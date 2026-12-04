@@ -1,0 +1,114 @@
+:root {
+  --purple-deep: #2a0b57;
+  --purple: #4c1d95;
+  --purple-light: #7c3aed;
+  --navy: #1b1340;
+  --yellow: #ffd60a;
+  --orange: #f97316;
+  --cream: #fff7e0;
+  --led: #ff5d3a;
+  --chunky: 'Lilita One', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+  --led-font: 'VT323', ui-monospace, 'Courier New', monospace;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--cream);
+  background-color: var(--purple-deep);
+  /* Curved light bands, like the show's title card. */
+  background-image:
+    repeating-radial-gradient(
+      circle at -10% 130%,
+      rgba(255, 255, 255, 0) 0 70px,
+      rgba(255, 255, 255, 0.035) 70px 140px
+    ),
+    radial-gradient(ellipse at 30% 20%, #6d28d9 0%, var(--purple) 40%, var(--purple-deep) 100%);
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+#app {
+  min-height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Chunky party button used outside the machine. */
+.party-btn {
+  font-family: var(--chunky);
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  min-height: 44px;
+  padding: 0.5em 1.1em;
+  border: 3px solid var(--navy);
+  border-radius: 14px;
+  background: var(--yellow);
+  color: var(--navy);
+  box-shadow: 0 4px 0 var(--navy);
+  cursor: pointer;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    filter 0.15s;
+}
+.party-btn:hover {
+  filter: brightness(1.06);
+}
+.party-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--navy);
+}
+.party-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 4px 0 var(--navy);
+}
+.party-btn.orange {
+  background: var(--orange);
+}
+.party-btn.ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--cream);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
