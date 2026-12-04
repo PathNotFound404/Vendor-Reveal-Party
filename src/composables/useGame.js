@@ -16,8 +16,10 @@ export function createGame({ snacks, sound = createSound(), random = Math.random
   const timings = () => (reducedMotion.value ? REDUCED_TIMINGS : DEFAULT_TIMINGS)
 
   let secret // assigned below; the machine asks it whether LOCK IN is allowed
+  // A snack that is mid-vend can't become the secret.
+  const isStocked = (slot) => !!machine.state.stock[slot] && machine.state.vending?.slot !== slot
   const machine = createMachine({ snacks, timings, canLock: () => secret.active.value })
-  secret = createSecretSnack({ snacks, isStocked: (slot) => !!machine.state.stock[slot], random })
+  secret = createSecretSnack({ snacks, isStocked, random })
   const counter = createCounter()
 
   /** { kind: 'lastOne', slot, snack } | { kind: 'timeToLock' } | null */

@@ -1,6 +1,6 @@
 # Vendor Reveal Party: Project Brief
 
-**Status:** Planning, v1 not started. Ready for development.
+**Status:** v1 built on `feature/v1`, awaiting manual testing.
 **Last updated:** 2026-12-04
 
 Related docs: [ROADMAP.md](ROADMAP.md) · [DECISIONS.md](DECISIONS.md) · [QA_CHECKLIST.md](QA_CHECKLIST.md)
@@ -194,25 +194,35 @@ Node v24 and npm 11 are available on the dev machine.
 
 **Target browsers:** the latest Chrome, Edge, Firefox and Safari on desktop, plus Safari on iOS and Chrome on Android.
 
-### Planned structure
+### Structure
 
 ```
+build/snack-photos-plugin.js  # Vite plugin: which snacks have a photo (no 404s)
 src/
-  App.vue
+  App.vue                # page layout (desktop sidebar / phone stack), wiring
   components/
-    VendingMachine.vue   # cabinet, rows, slots, glass; hosts the physics layer
+    GameTitle.vue        # CSS-recreated title
+    VendingMachine.vue   # cabinet, rows, glass, panel; hosts the physics layer
     SnackSlot.vue        # spiral, snack image or placeholder, code label
-    PhysicsLayer.vue     # Matter.js canvas over the whole machine front
-    PickupTray.vue       # tray visuals (floor/walls drawn to match the physics)
-    Keypad.vue           # LED display + buttons
+    PhysicsLayer.vue     # Matter.js canvas over the whole cabinet
+    PickupTray.vue       # tray visuals (floor/walls match the physics)
+    Keypad.vue           # LED display + buttons (panel or phone strip)
     QuestionCounter.vue
-    SecretSnack.vue      # pick, lock in, reveal
+    SecretSnack.vue      # pick / give up
+    PromptBanner.vue     # "one snack left" and "time to lock in" prompts
+    RevealModal.vue      # the reveal screen
+    MuteButton.vue, NameTip.vue
+  art/snackArt.js        # photos + canvas-drawn placeholder cards
   data/snacks.js
+  logic/                 # pure JS: layout, keypad rules, geometry, emitter
   composables/
-    useMachine.js        # slot state, keypad input rules, vend queue
+    useGame.js           # wires machine, sound, counter, secret, prompts, reveal
+    useMachine.js        # slot state, keypad, messages, vend sequence
     usePhysics.js        # Matter.js world, bodies per shape
     useSecretSnack.js    # pick, lock in, reveal logic
+    useQuestionCounter.js
     useSound.js          # WebAudio effects + mute
+    useKeyboard.js, useFitScale.js, useReducedMotion.js
 tests/                   # Vitest unit tests
 public/snacks/           # user-supplied photos (<id>.png)
 docs/

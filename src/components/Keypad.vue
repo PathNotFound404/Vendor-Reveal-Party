@@ -67,6 +67,7 @@ function kind(key) {
           :style="{ gridColumn: `span ${span(key)}` }"
           :disabled="key === 'LOCK' && !lockEnabled"
           :aria-label="ARIA[key] ?? key"
+          @mousedown.prevent
           @click="emit('press', key)"
         >
           {{ LABELS[key] ?? key }}

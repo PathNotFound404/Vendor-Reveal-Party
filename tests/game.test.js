@@ -155,3 +155,15 @@ describe('secret snack', () => {
     expect(game.secret.active.value).toBe(false)
   })
 })
+
+describe('secret snack during a vend', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('never picks the snack that is being vended', () => {
+    const { game, type } = setup(() => 0) // would pick A1 first
+    type('A1')
+    expect(game.machine.busy.value).toBe(true)
+    expect(game.pickSecret().slot).toBe('A2')
+  })
+})

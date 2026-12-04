@@ -4,7 +4,12 @@ A browser game inspired by the "Vendor Reveal Party" segment from *Good Mythical
 
 > **Unofficial fan project.** It is not affiliated with or endorsed by *Good Mythical Morning* or Mythical Entertainment. Snack names and product images belong to their owners.
 
-**Status:** Planning. Development hasn't started yet. See the [roadmap](docs/ROADMAP.md).
+**Status:** v1 is built and in testing. See the [roadmap](docs/ROADMAP.md).
+
+<p>
+  <img src="docs/screenshots/desktop.png" alt="Desktop: the vending machine with snacks piled in the tray" width="640">
+  <img src="docs/screenshots/phone.png" alt="Phone layout with the keypad below the machine" width="200">
+</p>
 
 ## Running locally
 
@@ -15,13 +20,14 @@ npm install
 npm run dev      # start the dev server
 npm test         # run unit tests
 npm run build    # production build
+npm run lint     # ESLint
 ```
 
-> These commands will work once roadmap item 1 (project scaffold) is done.
+Then open the URL Vite prints (usually http://localhost:5173).
 
 ## How to play
 
-- Type a slot code (e.g. `D3`) on the keypad or your keyboard, then press **VEND** (or Enter).
+- Type a slot code (e.g. `D3`) on the keypad or your keyboard, then press **VEND** (or Enter). `Esc` clears and `L` is LOCK IN.
 - **Pick secret snack** hides a random snack. Vend out the ones you rule out, then type a code and press **LOCK IN** to guess.
 - The question counter tracks your 7 questions.
 - **Reset** restocks the machine.
@@ -29,7 +35,7 @@ npm run build    # production build
 ## Customizing snacks
 
 - Edit `src/data/snacks.js` to change the snacks.
-- To add photos, put them at `public/snacks/<id>.png` (PNG with a transparent background, about 300×400). Snacks without a photo show a colored placeholder card.
+- To add photos, put them at `public/snacks/<id>.png` (PNG with a transparent background, about 300×400). Snacks without a photo show a colored placeholder card. In dev, the page reloads when you add a photo.
 
 ## Docs
 
