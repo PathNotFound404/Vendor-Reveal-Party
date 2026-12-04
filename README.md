@@ -1,2 +1,2 @@
-\### Vendor Reveal Party
+### Vendor Reveal Party
 
