@@ -3,6 +3,8 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import GameTitle from './components/GameTitle.vue'
 import VendingMachine from './components/VendingMachine.vue'
 import Keypad from './components/Keypad.vue'
+import PhysicsLayer from './components/PhysicsLayer.vue'
+import NameTip from './components/NameTip.vue'
 import { SNACKS } from './data/snacks.js'
 import { cabinetGeometry } from './logic/geometry.js'
 import { useFitScale } from './composables/useFitScale.js'
@@ -24,6 +26,12 @@ const ledAlert = computed(() => !!machine.state.message)
 
 useKeyboard((key) => machine.press(key))
 
+const physicsLayer = ref(null)
+const nameTip = ref(null)
+const showName = (info) => nameTip.value?.show(info)
+machine.on('dropped', ({ snack }) => physicsLayer.value?.drop(snack))
+machine.on('reset', () => physicsLayer.value?.clear())
+
 const machineArea = ref(null)
 const geo = computed(() => cabinetGeometry(compact.value))
 const scale = useFitScale(machineArea, () => geo.value)
@@ -43,7 +51,16 @@ const scale = useFitScale(machineArea, () => geo.value)
         :stock="machine.state.stock"
         :vending="machine.state.vending"
         :timings="timings"
+        @show-name="showName"
       >
+        <template #overlay="{ geometry }">
+          <PhysicsLayer
+            ref="physicsLayer"
+            :geometry="geometry"
+            :scale="scale"
+            @show-name="showName"
+          />
+        </template>
         <template #panel>
           <Keypad
             variant="panel"
@@ -65,6 +82,8 @@ const scale = useFitScale(machineArea, () => geo.value)
         @press="machine.press"
       />
     </section>
+
+    <NameTip ref="nameTip" />
   </div>
 </template>
 

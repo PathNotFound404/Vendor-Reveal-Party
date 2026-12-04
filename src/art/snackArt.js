@@ -48,9 +48,13 @@ export function artFor(snack, w, h) {
   return { image: placeholderCanvas(snack, w, h), contain: false }
 }
 
-/** Draws art for a snack into the box (x, y, w, h). Photos keep their aspect. */
-export function drawSnack(ctx, snack, x, y, w, h) {
-  const { image, contain } = artFor(snack, w, h)
+/**
+ * Draws art for a snack into the box (x, y, w, h). Photos keep their aspect.
+ * `art` is the size the placeholder is rendered at (defaults to w×h), so a
+ * shrunken falling snack reuses the shelf's placeholder.
+ */
+export function drawSnack(ctx, snack, x, y, w, h, art = { w, h }) {
+  const { image, contain } = artFor(snack, art.w, art.h)
   if (!contain) {
     ctx.drawImage(image, x, y, w, h)
     return
