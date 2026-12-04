@@ -36,7 +36,8 @@ export function createPhysics({ onImpact = () => {} } = {}) {
     for (const b of snacks()) {
       const v = b.velocity
       const speed = Math.hypot(v.x, v.y)
-      if (speed > MAX_SPEED) Body.setVelocity(b, { x: (v.x / speed) * MAX_SPEED, y: (v.y / speed) * MAX_SPEED })
+      if (speed > MAX_SPEED)
+        Body.setVelocity(b, { x: (v.x / speed) * MAX_SPEED, y: (v.y / speed) * MAX_SPEED })
     }
   })
 
@@ -62,9 +63,13 @@ export function createPhysics({ onImpact = () => {} } = {}) {
     const top = -2000
     const height = floorY - top
     walls = [
-      Bodies.rectangle(tray.x + tray.w / 2, floorY + WALL / 2, tray.w + WALL * 2, WALL, { isStatic: true }),
+      Bodies.rectangle(tray.x + tray.w / 2, floorY + WALL / 2, tray.w + WALL * 2, WALL, {
+        isStatic: true,
+      }),
       Bodies.rectangle(tray.x - WALL / 2, top + height / 2, WALL, height, { isStatic: true }),
-      Bodies.rectangle(tray.x + tray.w + WALL / 2, top + height / 2, WALL, height, { isStatic: true }),
+      Bodies.rectangle(tray.x + tray.w + WALL / 2, top + height / 2, WALL, height, {
+        isStatic: true,
+      }),
     ]
     Composite.add(engine.world, walls)
 
@@ -95,8 +100,11 @@ export function createPhysics({ onImpact = () => {} } = {}) {
       sleepThreshold: 40,
     })
     body.plugin = { snack, w, h, art: art ?? { w, h } }
-    Body.setVelocity(body, { x: (Math.random() - 0.5) * 2.2, y: 1.5 })
-    Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.08)
+    // It slips off the front of the coil: a small push down, a slight drift and
+    // a gentle, random tumble so no two drops look the same.
+    const side = Math.random() < 0.5 ? -1 : 1
+    Body.setVelocity(body, { x: side * (0.3 + Math.random() * 0.6), y: 0.8 })
+    Body.setAngularVelocity(body, side * (0.006 + Math.random() * 0.012))
     Composite.add(engine.world, body)
     return body
   }

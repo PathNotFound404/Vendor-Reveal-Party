@@ -2,7 +2,7 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { createPhysics } from '../composables/usePhysics.js'
 import { drawSnack } from '../art/snackArt.js'
-import { snackShelfCenter, snackSize, FALL_SCALE } from '../logic/geometry.js'
+import { snackShelfCenter, snackSize, VEND_FORWARD } from '../logic/geometry.js'
 
 const props = defineProps({
   geometry: { type: Object, required: true },
@@ -50,15 +50,14 @@ function frame(t) {
   raf = requestAnimationFrame(frame)
 }
 
-/** Drop a snack from its shelf position (called when the machine drops it). */
+/**
+ * Drop a snack the moment its spiral stops. It starts exactly where the shelf
+ * drew it (same size, pushed forward one turn), so the hand-off is invisible.
+ */
 function drop(snack) {
-  const size = snackSize(snack)
+  const { w, h } = snackSize(snack)
   const c = snackShelfCenter(snack)
-  const w = size.w * FALL_SCALE
-  const h = size.h * FALL_SCALE
-  // Matches the CSS tip pose: pushed 14px forward/down, scaled from the bottom.
-  const bottom = c.y + size.h / 2 + 14
-  physics.spawn(snack, { x: c.x, y: bottom - h / 2, w, h, angle: -0.07, art: size })
+  physics.spawn(snack, { x: c.x, y: c.y + VEND_FORWARD, w, h })
 }
 
 function clear() {
@@ -76,7 +75,11 @@ function onClick(e) {
   if (body) emit('show-name', { name: body.plugin.snack.name, event: e })
 }
 
-watch(() => props.geometry, (g) => physics.setTray(g.tray), { immediate: true })
+watch(
+  () => props.geometry,
+  (g) => physics.setTray(g.tray),
+  { immediate: true },
+)
 watch(() => [props.scale, props.geometry.w, props.geometry.h], resize)
 
 onMounted(() => {

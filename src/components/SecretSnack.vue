@@ -1,9 +1,15 @@
 <script setup>
+import { ref } from 'vue'
+
 defineProps({
   active: { type: Boolean, default: false },
   canPick: { type: Boolean, default: true },
+  /** The hidden snack, shown only while player 2 holds "Peek". */
+  secret: { type: Object, default: null },
 })
 defineEmits(['pick', 'give-up'])
+
+const peeking = ref(false)
 </script>
 
 <template>
@@ -36,7 +42,9 @@ defineEmits(['pick', 'give-up'])
             Vend the ones you rule out. To guess, type its code and press
             <strong>LOCK IN</strong>.
           </template>
-          <template v-else>Optional: hide a random snack and try to find it.</template>
+          <template v-else>
+            Optional: player 2 hides a snack, and the guesser tries to find it.
+          </template>
         </p>
       </div>
     </div>
@@ -49,9 +57,31 @@ defineEmits(['pick', 'give-up'])
     >
       Pick secret snack
     </button>
-    <button v-else type="button" class="party-btn ghost" @click="$emit('give-up')">
-      Give up &amp; reveal
-    </button>
+    <div v-else class="row">
+      <button
+        type="button"
+        class="party-btn ghost peek"
+        :aria-pressed="peeking"
+        @pointerdown="peeking = true"
+        @pointerup="peeking = false"
+        @pointerleave="peeking = false"
+        @pointercancel="peeking = false"
+        @keydown.space.prevent="peeking = true"
+        @keydown.enter.prevent="peeking = true"
+        @keyup.space="peeking = false"
+        @keyup.enter="peeking = false"
+        @blur="peeking = false"
+        @contextmenu.prevent
+      >
+        <span v-if="peeking && secret" class="peek-name"
+          >{{ secret.name }} · {{ secret.slot }}</span
+        >
+        <span v-else>Hold to peek</span>
+      </button>
+      <button type="button" class="party-btn ghost" @click="$emit('give-up')">
+        Give up &amp; reveal
+      </button>
+    </div>
   </div>
 </template>
 
@@ -97,5 +127,21 @@ defineEmits(['pick', 'give-up'])
 }
 .hint strong {
   color: var(--orange);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.peek {
+  flex: 1;
+  min-width: 9.5em;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.peek-name {
+  color: var(--yellow);
 }
 </style>

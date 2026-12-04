@@ -1,7 +1,8 @@
 <script setup>
-import { computed } from 'vue'
-import { slotRect, snackSize } from '../logic/geometry.js'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { slotRect, snackSize, coilShape, SHELF_Y, VEND_FORWARD } from '../logic/geometry.js'
 import { photoUrl, placeholderUrl, fontsReady } from '../art/snackArt.js'
+import { coilPaths } from '../art/coil.js'
 
 const props = defineProps({
   code: { type: String, required: true },
@@ -10,7 +11,6 @@ const props = defineProps({
   /** null | 'spin' | 'tip' while this slot is vending */
   phase: { type: String, default: null },
   spinMs: { type: Number, default: 1100 },
-  tipMs: { type: Number, default: 300 },
 })
 const emit = defineEmits(['show-name'])
 
@@ -21,7 +21,45 @@ const src = computed(() => {
   void fontsReady.value // redraw placeholders once the fonts load
   return photoUrl(props.snack) ?? placeholderUrl(props.snack, size.value.w, size.value.h)
 })
-const coilSize = computed(() => Math.min(rect.value.w * 0.92, 96))
+
+// One full turn of the spiral, 0 → 1, eased. The coil and the snack are both
+// driven from this one value so they always move together.
+const turn = ref(0)
+let raf = 0
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+
+function spin() {
+  cancelAnimationFrame(raf)
+  const start = performance.now()
+  const tick = (now) => {
+    const x = Math.min((now - start) / props.spinMs, 1)
+    turn.value = ease(x)
+    if (x < 1) raf = requestAnimationFrame(tick)
+  }
+  raf = requestAnimationFrame(tick)
+}
+watch(
+  () => props.phase,
+  (phase) => {
+    if (phase === 'spin') spin()
+    else if (!phase) {
+      // A full turn looks the same as no turn, so the coil can quietly reset.
+      cancelAnimationFrame(raf)
+      turn.value = 0
+    }
+  },
+)
+onBeforeUnmount(() => cancelAnimationFrame(raf))
+
+const coil = computed(() =>
+  coilPaths({ ...coilShape(rect.value.w), phase: -2 * Math.PI * turn.value }),
+)
+// The snack leaves the slot the moment the spiral stops; the physics layer
+// draws it from then on, at exactly this pose.
+const showSnack = computed(() => props.snack && props.stocked && props.phase !== 'tip')
+const snackStyle = computed(() => ({
+  transform: `translate(-50%, ${(turn.value * VEND_FORWARD).toFixed(2)}px)`,
+}))
 
 function showName(event) {
   if (!props.snack || !props.stocked) return
@@ -32,52 +70,35 @@ function showName(event) {
 <template>
   <div
     class="slot"
-    :class="{ empty: !stocked, [`phase-${phase}`]: phase }"
+    :class="{ empty: !stocked }"
     :style="{
       left: `${rect.x}px`,
       top: `${rect.y}px`,
       width: `${rect.w}px`,
       height: `${rect.h}px`,
-      '--spin-ms': `${spinMs}ms`,
-      '--tip-ms': `${tipMs}ms`,
+      '--shelf-y': `${SHELF_Y}px`,
     }"
   >
-    <svg
-      class="coil"
-      viewBox="-50 -50 100 100"
-      :width="coilSize"
-      :height="coilSize"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient :id="`wire-${code}`" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffffff" stop-opacity="0.9" />
-          <stop offset="0.5" stop-color="#8b8aa0" stop-opacity="0.7" />
-          <stop offset="1" stop-color="#d4d4dc" stop-opacity="0.85" />
-        </linearGradient>
-      </defs>
-      <g class="coil-turn">
-        <path
-          d="M 0 -22 A 22 22 0 1 1 -19 11 A 30 30 0 0 1 4 -34 A 40 40 0 1 1 -40 6 L -47 9"
-          fill="none"
-          :stroke="`url(#wire-${code})`"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-      </g>
+    <svg class="coil back" :viewBox="`0 0 ${rect.w} ${rect.h}`" aria-hidden="true">
+      <path :d="coil.back" />
     </svg>
 
     <img
-      v-if="snack && stocked"
+      v-if="showSnack"
       class="snack"
       :src="src"
       :alt="snack.name"
       :title="snack.name"
       :width="size.w"
       :height="size.h"
+      :style="[snackStyle, { '--h': `${size.h}px` }]"
       draggable="false"
       @click="showName"
     />
+
+    <svg class="coil front" :viewBox="`0 0 ${rect.w} ${rect.h}`" aria-hidden="true">
+      <path :d="coil.front" />
+    </svg>
 
     <div class="label" :class="{ sold: !stocked }">
       <span class="code">{{ code }}</span>
@@ -93,55 +114,42 @@ function showName(event) {
 }
 .coil {
   position: absolute;
-  z-index: 1; /* the front loop of the spiral sits in front of the snack */
-  left: 50%;
-  top: 108px;
-  transform: translate(-50%, -50%) scaleY(0.32);
-  opacity: 0.7;
-  filter: drop-shadow(0 3px 1px rgba(0, 0, 0, 0.35));
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.coil-turn {
-  transform-origin: 0 0;
+.coil.back {
+  stroke: #6f6c82;
+  stroke-width: 2.2;
+  opacity: 0.55;
 }
-.phase-spin .coil-turn,
-.phase-tip .coil-turn {
-  animation: turn var(--spin-ms) cubic-bezier(0.45, 0, 0.55, 1) forwards;
-}
-@keyframes turn {
-  to {
-    transform: rotate(-360deg);
-  }
+.coil.front {
+  z-index: 1; /* the near half of each turn passes in front of the snack */
+  stroke: #d9d7e6;
+  stroke-width: 2.6;
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
 }
 
 .snack {
   position: absolute;
   left: 50%;
-  bottom: 38px; /* stands on the shelf at y = 112 */
-  transform: translateX(-50%);
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45));
+  top: calc(var(--shelf-y) - var(--h));
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
   cursor: help;
   user-select: none;
-  transition: transform var(--tip-ms) ease-in;
-}
-.phase-spin .snack {
-  animation: nudge var(--spin-ms) ease-in-out forwards;
-}
-.phase-tip .snack {
-  /* Tip forward off the spiral; the physics body takes over from here. */
-  transform: translateX(-50%) translateY(14px) scale(0.85) rotate(-4deg);
-}
-@keyframes nudge {
-  to {
-    transform: translateX(-50%) translateY(6px) scale(0.97);
-  }
+  will-change: transform;
 }
 
 .label {
   position: absolute;
   left: 50%;
-  top: 120px;
+  top: 131px;
   transform: translateX(-50%);
   min-width: 40px;
   height: 20px;

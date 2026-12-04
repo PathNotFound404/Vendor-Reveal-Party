@@ -18,11 +18,18 @@ export function createSecretSnack({ snacks, isStocked, random = Math.random }) {
   const active = computed(() => state.secretId !== null && state.result === null)
   const secret = computed(() => (state.secretId ? byId[state.secretId] : null))
 
-  /** Hide a random snack from the slots that are still full. */
-  function pick() {
-    const candidates = snacks.filter((s) => isStocked(s.slot))
-    if (candidates.length === 0) return null
-    const chosen = candidates[Math.floor(random() * candidates.length)]
+  /** Snacks that can still be the secret (their slot is full). */
+  const candidates = () => snacks.filter((s) => isStocked(s.slot))
+
+  /**
+   * Hide a snack. With an id, player 2 chose it; without one, pick at random.
+   * Returns the snack, or null if it can't be the secret.
+   */
+  function pick(id) {
+    const pool = candidates()
+    if (pool.length === 0) return null
+    const chosen = id ? pool.find((s) => s.id === id) : pool[Math.floor(random() * pool.length)]
+    if (!chosen) return null
     state.secretId = chosen.id
     state.result = null
     return chosen
@@ -58,5 +65,5 @@ export function createSecretSnack({ snacks, isStocked, random = Math.random }) {
     state.result = null
   }
 
-  return { state, active, secret, byId, pick, lockIn, onVended, giveUp, clear }
+  return { state, active, secret, byId, candidates, pick, lockIn, onVended, giveUp, clear }
 }

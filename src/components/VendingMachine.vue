@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { SLOT_CODES } from '../logic/layout.js'
 import { ROWS } from '../logic/layout.js'
-import { cabinetGeometry, ROW_H } from '../logic/geometry.js'
+import { cabinetGeometry, ROW_H, SHELF_Y } from '../logic/geometry.js'
 import SnackSlot from './SnackSlot.vue'
 import PickupTray from './PickupTray.vue'
 
@@ -20,7 +20,7 @@ const props = defineProps({
 const emit = defineEmits(['show-name'])
 
 const geo = computed(() => cabinetGeometry(props.compact))
-const shelves = computed(() => ROWS.map((_, i) => geo.value.glass.y + i * ROW_H + 112))
+const shelves = computed(() => ROWS.map((_, i) => geo.value.glass.y + i * ROW_H + SHELF_Y))
 </script>
 
 <template>
@@ -60,7 +60,6 @@ const shelves = computed(() => ROWS.map((_, i) => geo.value.glass.y + i * ROW_H 
         :stocked="!!stock[code]"
         :phase="vending && vending.slot === code ? vending.phase : null"
         :spin-ms="timings.spin"
-        :tip-ms="timings.tip"
         @show-name="emit('show-name', $event)"
       />
 
@@ -197,7 +196,12 @@ const shelves = computed(() => ROWS.map((_, i) => geo.value.glass.y + i * ROW_H 
   position: absolute;
   height: 3px;
   margin-top: -1px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.05));
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.05)
+  );
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
 }
 .glass-front {

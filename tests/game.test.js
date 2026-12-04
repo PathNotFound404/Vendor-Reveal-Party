@@ -8,7 +8,10 @@ const VEND_MS = DEFAULT_TIMINGS.spin + DEFAULT_TIMINGS.tip
 
 function silentSound() {
   const calls = []
-  const fn = (name) => (...args) => calls.push([name, ...args])
+  const fn =
+    (name) =>
+    (...args) =>
+      calls.push([name, ...args])
   return {
     calls,
     muted: { value: false },
@@ -58,6 +61,27 @@ describe('secret snack', () => {
     expect(game.pickSecret().slot).toBe('A2')
   })
 
+  it('player 2 can choose the secret snack', () => {
+    const { game } = setup()
+    game.openPicker()
+    expect(game.picker.value).toBe(true)
+    expect(game.pickSecret('wonderful-pistachios').slot).toBe('B2')
+    expect(game.picker.value).toBe(false)
+    expect(game.secret.active.value).toBe(true)
+  })
+
+  it('a chosen secret must still be in the machine', async () => {
+    const { game, vend } = setup()
+    const target = SNACKS[3]
+    await vend(target.slot)
+    expect(game.pickSecret(target.id)).toBeNull()
+    expect(game.secret.active.value).toBe(false)
+    const other = SNACKS[4]
+    expect(game.pickSecret(other.id).id).toBe(other.id)
+    expect(game.secret.secret.value.id).toBe(other.id)
+    expect(game.picker.value).toBe(false)
+  })
+
   it('cannot pick when the machine is empty', async () => {
     const { game, vend } = setup()
     for (const s of SNACKS) await vend(s.slot)
@@ -81,7 +105,11 @@ describe('secret snack', () => {
     const { game, sound, type } = setup()
     game.pickSecret() // A1
     type('B2', 'LOCK')
-    expect(game.reveal.value).toMatchObject({ kind: 'wrong', secretId: 'fritos', guessId: 'wonderful-pistachios' })
+    expect(game.reveal.value).toMatchObject({
+      kind: 'wrong',
+      secretId: 'fritos',
+      guessId: 'wonderful-pistachios',
+    })
     expect(sound.calls).toContainEqual(['fanfare', false])
   })
 
@@ -142,8 +170,10 @@ describe('secret snack', () => {
     type('B2', 'LOCK')
     game.playAgain()
     expect(game.reveal.value).toBeNull()
-    expect(game.secret.active.value).toBe(true)
     expect(game.machine.remaining.value).toHaveLength(23)
+    // Player 2 chooses the next secret snack.
+    expect(game.picker.value).toBe(true)
+    expect(game.secret.active.value).toBe(false)
   })
 
   it('keep vending closes the reveal and ends secret mode', () => {

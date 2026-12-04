@@ -33,7 +33,7 @@ v1 is a **single-player sandbox**: one person uses a good-looking, interactive v
 - **Physics-based falling.** The snack tips off the spiral, falls past the rows below, bounces, and piles up in the tray at the bottom.
 - Each slot holds **one item**. Once vended, the slot stays visibly empty, so the snacks still in play are easy to see.
 - A **7-question counter**: a tracker that goes 1 to 7 with a "next question" control.
-- An **optional secret snack**: a "Pick secret snack" button picks one at random. The player locks in a guess with the keypad, and a reveal shows whether they got it. The main mode is still free vending.
+- An **optional secret snack**: player 2 chooses one (or asks for a random one) while the guesser looks away. The player locks in a guess with the keypad, and a reveal shows whether they got it. The main mode is still free vending.
 - Synthesized **sound effects** with a mute toggle.
 - A **reset machine** button that restocks everything.
 
@@ -94,8 +94,8 @@ Row E (wide):    E1   E2   E3   E4
 ### Vend sequence
 
 1. The keypad beeps and the display shows the code.
-2. The spiral in the slot turns (animated) with a motor whirr.
-3. The snack tips forward off the spiral, and a physics body is created at the slot's position.
+2. The spiral in the slot makes one full turn (animated) with a motor whirr. The spiral is drawn as a 3D helix, and the snack slides forward with it by one turn.
+3. When the spiral stops, the snack slips off the front, and a physics body takes over at exactly the same position, size and angle. A snack is the same size on the shelf, while falling and in the tray.
 4. It falls past the rows below, bounces, and lands in the tray with a thunk.
 5. Vended snacks stay in the tray and pile up. Clicking a snack in the tray shows its name.
 
@@ -103,7 +103,9 @@ Row E (wide):    E1   E2   E3   E4
 
 ### Secret snack (optional)
 
-- "Pick secret snack" selects one snack at random from the slots that are still full, and hides it.
+- "Pick secret snack" opens a picker showing the snacks still in the machine. **Player 2** chooses one while the guesser looks away ("Surprise me" picks one at random), and it is hidden.
+- While a secret is hidden, player 2 can press and hold **Hold to peek** to see it.
+- "Restock & play again" restocks the machine and opens the picker again.
 - The player vends snacks out. To guess, they type a slot code and press **LOCK IN** (instead of VEND).
 - When only one snack is left, the game prompts the player once to lock it in.
 - The reveal screen shows the secret snack and whether the guess was right.
@@ -208,7 +210,9 @@ src/
     PickupTray.vue       # tray visuals (floor/walls match the physics)
     Keypad.vue           # LED display + buttons (panel or phone strip)
     QuestionCounter.vue
-    SecretSnack.vue      # pick / give up
+    SecretSnack.vue      # pick / peek / give up
+    SecretPicker.vue     # player 2 chooses the secret snack
+    HowToPlay.vue        # collapsible help
     PromptBanner.vue     # "one snack left" and "time to lock in" prompts
     RevealModal.vue      # the reveal screen
     MuteButton.vue, NameTip.vue

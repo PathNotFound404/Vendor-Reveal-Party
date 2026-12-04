@@ -10,6 +10,8 @@ import QuestionCounter from './components/QuestionCounter.vue'
 import SecretSnack from './components/SecretSnack.vue'
 import PromptBanner from './components/PromptBanner.vue'
 import RevealModal from './components/RevealModal.vue'
+import SecretPicker from './components/SecretPicker.vue'
+import HowToPlay from './components/HowToPlay.vue'
 import { SNACKS } from './data/snacks.js'
 import { cabinetGeometry } from './logic/geometry.js'
 import { useFitScale } from './composables/useFitScale.js'
@@ -31,7 +33,9 @@ const { machine, sound, counter, secret } = game
 const timings = computed(() => game.timings())
 const ledAlert = computed(() => !!machine.state.message)
 
-useKeyboard((key) => machine.press(key), { enabled: () => !game.reveal.value })
+useKeyboard((key) => machine.press(key), {
+  enabled: () => !game.reveal.value && !game.picker.value,
+})
 
 const machineArea = ref(null)
 const geo = computed(() => cabinetGeometry(compact.value))
@@ -40,7 +44,8 @@ const scale = useFitScale(machineArea, () => geo.value)
 const physicsLayer = ref(null)
 const nameTip = ref(null)
 const showName = (info) => nameTip.value?.show(info)
-machine.on('dropped', ({ snack }) => physicsLayer.value?.drop(snack))
+// The snack leaves the shelf the moment the spiral stops turning.
+machine.on('tip', ({ snack }) => physicsLayer.value?.drop(snack))
 machine.on('reset', () => physicsLayer.value?.clear())
 
 const keypadProps = computed(() => ({
@@ -62,7 +67,8 @@ const keypadProps = computed(() => ({
           <SecretSnack
             :active="secret.active.value"
             :can-pick="machine.remaining.value.length > 0"
-            @pick="game.pickSecret"
+            :secret="secret.secret.value"
+            @pick="game.openPicker"
             @give-up="secret.giveUp"
           />
         </template>
@@ -74,18 +80,7 @@ const keypadProps = computed(() => ({
           <MuteButton :muted="sound.muted.value" @toggle="sound.toggleMute()" />
         </div>
 
-        <section v-if="!compact" class="help">
-          <h2>How to play</h2>
-          <p>
-            Type a slot code like <kbd>D3</kbd> on the keypad (or your keyboard), then press
-            <kbd>VEND</kbd> (<kbd>Enter</kbd>). <kbd>Esc</kbd> clears, <kbd>L</kbd> locks in.
-          </p>
-          <p>
-            Playing with a friend? One of you picks a secret snack in your head. The other asks
-            up to 7 yes/no questions, nothing about how it looks or tastes, and vends out every
-            snack they rule out.
-          </p>
-        </section>
+        <HowToPlay v-if="!compact" />
       </header>
 
       <main ref="machineArea" class="machine-area">
@@ -123,9 +118,11 @@ const keypadProps = computed(() => ({
       <SecretSnack
         :active="secret.active.value"
         :can-pick="machine.remaining.value.length > 0"
-        @pick="game.pickSecret"
+        :secret="secret.secret.value"
+        @pick="game.openPicker"
         @give-up="secret.giveUp"
       />
+      <HowToPlay />
     </section>
 
     <PromptBanner
@@ -133,6 +130,12 @@ const keypadProps = computed(() => ({
       :prompt="game.prompt.value"
       @lock-in="game.lockInSlot"
       @dismiss="game.dismissPrompt"
+    />
+    <SecretPicker
+      v-if="game.picker.value"
+      :snacks="machine.remaining.value"
+      @pick="game.pickSecret"
+      @cancel="game.closePicker"
     />
     <RevealModal
       v-if="game.reveal.value"
@@ -168,32 +171,6 @@ const keypadProps = computed(() => ({
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-}
-.help {
-  font-size: 0.86rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
-.help h2 {
-  margin: 0 0 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--cream);
-}
-.help p {
-  margin: 0 0 8px;
-}
-kbd {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--cream);
-  font-family: inherit;
-  font-size: 0.85em;
-  white-space: nowrap;
 }
 .machine-area {
   min-width: 0;

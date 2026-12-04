@@ -28,7 +28,9 @@ export function createGame({ snacks, sound = createSound(), random = Math.random
   /** The result being shown on the reveal screen, or null. */
   const reveal = ref(null)
   let revealTimer = null
-  let pickAfterReset = false
+  /** True while the "choose the secret snack" screen is open. */
+  const picker = ref(false)
+  let pickerAfterReset = false
 
   // Sound
   machine.on('key', () => sound.beep())
@@ -43,11 +45,7 @@ export function createGame({ snacks, sound = createSound(), random = Math.random
   })
   machine.on('dropped', ({ snack }) => {
     secret.onVended(snack.id)
-    if (
-      secret.active.value &&
-      !lastOnePrompted &&
-      machine.remaining.value.length === 1
-    ) {
+    if (secret.active.value && !lastOnePrompted && machine.remaining.value.length === 1) {
       lastOnePrompted = true
       const last = machine.remaining.value[0]
       prompt.value = { kind: 'lastOne', slot: last.slot, snack: last }
@@ -79,16 +77,26 @@ export function createGame({ snacks, sound = createSound(), random = Math.random
     secret.clear()
     prompt.value = null
     lastOnePrompted = false
-    if (pickAfterReset) {
-      pickAfterReset = false
-      secret.pick()
+    if (pickerAfterReset) {
+      pickerAfterReset = false
+      picker.value = true
     }
   })
 
-  function pickSecret() {
-    prompt.value = null
-    lastOnePrompted = false
-    return secret.pick()
+  /** Hide a secret snack: the chosen id, or a random one if omitted. */
+  function pickSecret(id) {
+    const chosen = secret.pick(id)
+    if (chosen) {
+      picker.value = false
+      prompt.value = null
+      lastOnePrompted = false
+    }
+    return chosen
+  }
+
+  /** Open the screen where player 2 chooses the secret snack. */
+  function openPicker() {
+    if (secret.candidates().length > 0) picker.value = true
   }
 
   function nextQuestion() {
@@ -99,9 +107,9 @@ export function createGame({ snacks, sound = createSound(), random = Math.random
     }
   }
 
-  /** "Restock & play again" from the reveal screen. */
+  /** "Restock & play again" from the reveal screen: restock, then choose a new secret. */
   function playAgain() {
-    pickAfterReset = true
+    pickerAfterReset = true
     machine.reset()
   }
 
@@ -124,8 +132,11 @@ export function createGame({ snacks, sound = createSound(), random = Math.random
     secret,
     prompt,
     reveal,
+    picker,
     timings,
     pickSecret,
+    openPicker,
+    closePicker: () => (picker.value = false),
     nextQuestion,
     playAgain,
     closeReveal,
