@@ -1,15 +1,85 @@
 <script setup>
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import GameTitle from './components/GameTitle.vue'
+import VendingMachine from './components/VendingMachine.vue'
+import Keypad from './components/Keypad.vue'
+import { SNACKS } from './data/snacks.js'
+import { cabinetGeometry } from './logic/geometry.js'
+import { useFitScale } from './composables/useFitScale.js'
+
+const COMPACT_QUERY = '(max-width: 759px)'
+const compact = ref(window.matchMedia(COMPACT_QUERY).matches)
+const mq = window.matchMedia(COMPACT_QUERY)
+const onMq = (e) => (compact.value = e.matches)
+onMounted(() => mq.addEventListener('change', onMq))
+onBeforeUnmount(() => mq.removeEventListener('change', onMq))
+
+const snacksBySlot = Object.fromEntries(SNACKS.map((s) => [s.slot, s]))
+const stock = ref(Object.fromEntries(SNACKS.map((s) => [s.slot, s.id])))
+
+const machineArea = ref(null)
+const geo = computed(() => cabinetGeometry(compact.value))
+const scale = useFitScale(machineArea, () => geo.value)
 </script>
 
 <template>
-  <main class="app">
-    <GameTitle />
-  </main>
+  <div class="layout" :class="{ compact }">
+    <aside class="side">
+      <GameTitle />
+    </aside>
+
+    <main ref="machineArea" class="machine-area">
+      <VendingMachine
+        :compact="compact"
+        :scale="scale"
+        :snacks-by-slot="snacksBySlot"
+        :stock="stock"
+      >
+        <template #panel>
+          <Keypad variant="panel" />
+        </template>
+      </VendingMachine>
+    </main>
+
+    <section v-if="compact" class="below">
+      <Keypad variant="strip" />
+    </section>
+  </div>
 </template>
 
 <style scoped>
-.app {
-  padding: 2rem;
+.layout {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 24px;
+  padding: 24px 32px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 16px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.machine-area {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.layout.compact {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  --title-size: 1.6rem;
+}
+.compact .side {
+  padding-top: 4px;
+  overflow: visible;
 }
 </style>
