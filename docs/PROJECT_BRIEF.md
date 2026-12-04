@@ -1,11 +1,13 @@
 # Vendor Reveal Party: Project Brief
 
-**Status:** Planning, v1 not started
+**Status:** Planning, v1 not started. Ready for development.
 **Last updated:** 2026-12-04
+
+Related docs: [ROADMAP.md](ROADMAP.md) · [DECISIONS.md](DECISIONS.md) · [QA_CHECKLIST.md](QA_CHECKLIST.md)
 
 ## 1. What this is
 
-This is a browser version of **Vendor Reveal Party**, a game segment from the YouTube show *Good Mythical Morning*. It's a fan project. For the source material, see [`episode transcript.txt`](episode%20transcript.txt) and [`Reference Image.png`](Reference%20Image.png).
+This is a browser version of **Vendor Reveal Party**, a game segment from the YouTube show *Good Mythical Morning*. It's an unofficial fan project and is not affiliated with the show. For the source material, see [`episode transcript.txt`](episode%20transcript.txt) and [`Reference Image.png`](Reference%20Image.png).
 
 ### How the game works on the show
 
@@ -28,10 +30,10 @@ v1 is a **single-player sandbox**: one person uses a good-looking, interactive v
 
 - A vending machine with 23 slots, each holding a snack picture.
 - Vending with a **keypad only**: type a slot code, press VEND, and the spiral turns until the snack drops.
-- **Physics-based falling.** The snack tips off the spiral, falls, bounces, and piles up in the tray at the bottom.
+- **Physics-based falling.** The snack tips off the spiral, falls past the rows below, bounces, and piles up in the tray at the bottom.
 - Each slot holds **one item**. Once vended, the slot stays visibly empty, so the snacks still in play are easy to see.
 - A **7-question counter**: a tracker that goes 1 to 7 with a "next question" control.
-- An **optional secret snack**: a "Pick secret snack" button picks one at random. A reveal at the end shows whether you got it. The main mode is still free vending.
+- An **optional secret snack**: a "Pick secret snack" button picks one at random. The player locks in a guess with the keypad, and a reveal shows whether they got it. The main mode is still free vending.
 - Synthesized **sound effects** with a mute toggle.
 - A **reset machine** button that restocks everything.
 
@@ -61,36 +63,59 @@ Row E (wide):    E1   E2   E3   E4
 - Rows A, B, C and E have wide slots for bags and boxes.
 - Row D has narrow slots for candy, bars and small items.
 - Codes are shown on a label strip under each slot, like a real machine.
+- Valid codes: `A1–A4`, `B1–B4`, `C1–C4`, `D1–D7`, `E1–E4`. Anything else (e.g. `A7`) is invalid.
 
 ## 4. Interaction
 
 ### Keypad
 
-- Letter keys **A–E**, number keys **1–7**, plus **CLEAR** and **VEND**.
+- Letter keys **A–E**, number keys **1–7**, plus **CLEAR**, **VEND** and **LOCK IN**.
+- **LOCK IN** only does something while a secret snack is active. Otherwise it is greyed out.
 - A small LED display shows the code as it's typed, for example `D3`.
-- Physical keyboard input works too: type `d`, `3`, then Enter.
+- Physical keyboard input works too: type `d`, `3`, then Enter to vend. `Backspace`/`Escape` clears. `L` is LOCK IN.
 - Clicking a snack does **not** vend it. The keypad is the only way to vend. Hovering or clicking may show the snack's name.
-- If the code is invalid or the slot is empty, the display shows a message such as `INVALID` or `SOLD OUT` and plays an error beep.
-- Only one vend runs at a time. Input is ignored while the spiral is turning.
+
+#### Input rules
+
+| Situation | Result |
+|---|---|
+| Number pressed first (no letter yet) | Ignored, short error beep |
+| Letter pressed after a letter (e.g. `D` then `B`) | The new letter replaces the old one (`B`) |
+| Key pressed when the code is already complete (e.g. `D3` then `5`) | Starts a new code: a letter starts fresh, a number is ignored |
+| VEND / LOCK IN with an incomplete code | Display shows `INVALID`, error buzz |
+| VEND on a code that doesn't exist (e.g. `A7`) | Display shows `INVALID`, error buzz |
+| VEND on an empty slot | Display shows `SOLD OUT`, error buzz |
+| LOCK IN on an empty slot | Display shows `SOLD OUT`, error buzz |
+
+- Messages (`INVALID`, `SOLD OUT`) stay on the display for **about 1.5 seconds**, then the display clears.
+- Only one vend runs at a time. Keypad input is ignored while the spiral is turning.
+- **Reset during a vend:** the reset is queued. The current vend finishes, then the machine restocks.
 
 ### Vend sequence
 
 1. The keypad beeps and the display shows the code.
 2. The spiral in the slot turns (animated) with a motor whirr.
-3. The snack tips forward off the spiral, and a physics body is created.
+3. The snack tips forward off the spiral, and a physics body is created at the slot's position.
 4. It falls past the rows below, bounces, and lands in the tray with a thunk.
 5. Vended snacks stay in the tray and pile up. Clicking a snack in the tray shows its name.
 
+**Physics layer:** one transparent Matter.js canvas covers the **whole machine front**, so a snack falls as a real physics body from its slot to the tray. The physics world has the tray floor and walls. Falling snacks do not collide with the snacks still on the shelves: shelf snacks are drawn in the DOM, not the physics world.
+
 ### Secret snack (optional)
 
-- "Pick secret snack" selects one snack at random and hides it.
-- The player vends snacks out. When they're ready, they press "Lock in" on a remaining snack, or the game prompts them once only one snack is left.
-- The reveal screen shows the secret snack and whether the guess was right. Vending the secret snack by accident also triggers a reveal ("You vended it!").
+- "Pick secret snack" selects one snack at random from the slots that are still full, and hides it.
+- The player vends snacks out. To guess, they type a slot code and press **LOCK IN** (instead of VEND).
+- When only one snack is left, the game prompts the player once to lock it in.
+- The reveal screen shows the secret snack and whether the guess was right.
+- Vending the secret snack by accident also triggers a reveal ("You vended it!").
+- After a reveal, the player can restock and play again, or carry on free vending.
 
 ### Question counter
 
-- Shows "Question 3 / 7". Click to advance, and reset it with the machine.
-- It's only a tracker. Nothing happens at 7 in v1 except a visual cue.
+- Shows "Question 3 / 7". Click to advance, and it resets with the machine.
+- It doesn't go past 7.
+- At 7 it shows a visual cue. If a secret snack is active, it also shows a **"Time to lock in!"** prompt.
+- It's a tracker only. Nothing is locked or forced at 7.
 
 ## 5. Look and feel
 
@@ -111,30 +136,47 @@ All sounds are generated with the Web Audio API, so the game needs no audio file
 
 A mute button is shown, and the setting is saved in localStorage.
 
+Browsers block audio until the user interacts with the page, so the `AudioContext` is created or resumed on the first click, tap or keypress. Nothing should break if sound is not available yet.
+
 ## 7. Snacks and images
 
 - All snacks are defined in one editable file: `src/data/snacks.js`.
-- Each entry has `{ id, name, slot, color }`.
-- **Images:** the user will supply real photos at `public/snacks/<id>.png`. If a file is missing, the game shows a colored placeholder card with the snack's name, so it's fully playable without images.
+- Each entry has `{ id, name, slot, color, shape }`.
+  - `id`: kebab-case, also the image filename (e.g. `takis-fuego`)
+  - `slot`: the slot code (e.g. `A3`)
+  - `color`: background color for the placeholder card
+  - `shape`: `bag`, `box` or `bar`. It sets the physics body's proportions and bounciness. The body's width comes from the slot (wide or narrow row).
+
+| Shape | Proportions | Feel |
+|---|---|---|
+| `bag` | Wide, medium height | Soft, low bounce |
+| `box` | Rectangular, taller | Rigid, medium bounce |
+| `bar` | Thin and long | Rigid, slides and tumbles |
+
+### Images
+
+- The user supplies photos at `public/snacks/<id>.png`.
+- Format: **PNG with a transparent background, about 300×400 px** (portrait). Other sizes are scaled to fit.
+- If a file is missing, the game shows a colored placeholder card with the snack's name, so it's fully playable without images.
 
 ### Draft snack list (feel free to change it)
 
 The ones marked ★ appear in the episode.
 
-| Slot | Snack | Slot | Snack |
-|---|---|---|---|
-| A1 | Fritos ★ | D1 | Werther's Original |
-| A2 | Doritos Nacho Cheese | D2 | Reese's Peanut Butter Cups |
-| A3 | Takis Fuego | D3 | Kit Kat Matcha (Japan) |
-| A4 | Pringles Original | D4 | Slim Jim |
-| B1 | Planters Salted Peanuts ★ | D5 | Clif Bar ★ (the bar in Rhett's final two) |
-| B2 | Wonderful Pistachios ★ | D6 | Pocky Chocolate |
-| B3 | Funyuns | D7 | Hi-Chew (Japan) |
-| B4 | Bugles | E1 | Fluffy Stuff Cotton Candy ★ |
-| C1 | Calbee Shrimp Chips (Japan) | E2 | Cheez-It |
-| C2 | Pork Rinds | E3 | Twinkies |
-| C3 | Haribo Goldbears | E4 | Moon Pie |
-| C4 | Circus Peanuts | | |
+| Slot | Snack | Shape | Slot | Snack | Shape |
+|---|---|---|---|---|---|
+| A1 | Fritos ★ | bag | D1 | Werther's Original | bar |
+| A2 | Doritos Nacho Cheese | bag | D2 | Reese's Peanut Butter Cups | bar |
+| A3 | Takis Fuego | bag | D3 | Kit Kat Matcha (Japan) | bar |
+| A4 | Pringles Original | box | D4 | Slim Jim | bar |
+| B1 | Planters Salted Peanuts ★ | bag | D5 | Clif Bar ★ (the bar in Rhett's final two) | bar |
+| B2 | Wonderful Pistachios ★ | bag | D6 | Pocky Chocolate | box |
+| B3 | Funyuns | bag | D7 | Hi-Chew (Japan) | bar |
+| B4 | Bugles | bag | E1 | Fluffy Stuff Cotton Candy ★ | bag |
+| C1 | Calbee Shrimp Chips (Japan) | bag | E2 | Cheez-It | box |
+| C2 | Pork Rinds | bag | E3 | Twinkies | box |
+| C3 | Haribo Goldbears | bag | E4 | Moon Pie | box |
+| C4 | Circus Peanuts | bag | | | |
 
 ## 8. Tech
 
@@ -144,9 +186,13 @@ The ones marked ★ appear in the episode.
 | **Vite** | Dev server and build. Run `npm run dev`. |
 | **Matter.js** | 2D physics for falling snacks and the tray pile |
 | Web Audio API | Synthesized sound effects |
+| **Vitest** | Unit tests for game logic |
+| ESLint + Prettier | Linting and formatting, set up with the scaffold |
 | No backend | Fully static. State lives in memory, and only settings are saved to localStorage. |
 
 Node v24 and npm 11 are available on the dev machine.
+
+**Target browsers:** the latest Chrome, Edge, Firefox and Safari on desktop, plus Safari on iOS and Chrome on Android.
 
 ### Planned structure
 
@@ -154,28 +200,46 @@ Node v24 and npm 11 are available on the dev machine.
 src/
   App.vue
   components/
-    VendingMachine.vue   # cabinet, rows, slots, glass
+    VendingMachine.vue   # cabinet, rows, slots, glass; hosts the physics layer
     SnackSlot.vue        # spiral, snack image or placeholder, code label
+    PhysicsLayer.vue     # Matter.js canvas over the whole machine front
+    PickupTray.vue       # tray visuals (floor/walls drawn to match the physics)
     Keypad.vue           # LED display + buttons
-    PickupTray.vue       # Matter.js canvas for falling and piled snacks
     QuestionCounter.vue
     SecretSnack.vue      # pick, lock in, reveal
   data/snacks.js
   composables/
-    useMachine.js        # slot state, vend queue
+    useMachine.js        # slot state, keypad input rules, vend queue
+    usePhysics.js        # Matter.js world, bodies per shape
+    useSecretSnack.js    # pick, lock in, reveal logic
     useSound.js          # WebAudio effects + mute
+tests/                   # Vitest unit tests
 public/snacks/           # user-supplied photos (<id>.png)
 docs/
 ```
 
-## 9. Workflow
+## 9. Quality
+
+### Testing
+
+- **Unit tests (Vitest)** cover the pure logic: code validation, the keypad input rules (§4), slot state, the vend queue, picking a secret snack, and lock-in results.
+- **Manual QA** covers what's hard to unit-test: physics feel, animation, sound, and the phone layout. See [QA_CHECKLIST.md](QA_CHECKLIST.md).
+
+### Accessibility
+
+- Everything works from the keyboard (§4 keypad shortcuts). Focus is visible on all buttons.
+- The LED display is an `aria-live="polite"` region, so screen readers announce codes and messages.
+- With `prefers-reduced-motion`, the spiral spin and screen effects are shortened. Snacks still fall, because the fall is the core of the game.
+- Placeholder cards and images have the snack name as alt text.
+- Tap targets on phones are at least 44×44 px.
+
+## 10. Workflow
 
 - **Feature branches only.** Nothing is committed directly to `main`, and nothing is pushed unless the user asks.
-- The user will provide or approve a roadmap. Each roadmap item gets its own branch, for example `feature/vending-machine`.
+- Work follows [ROADMAP.md](ROADMAP.md). Each roadmap item gets its own branch, for example `feature/vending-machine`.
+- Notable decisions are logged in [DECISIONS.md](DECISIONS.md).
 - Runs locally only for now. No hosting.
 
-## 10. Open questions
+## 11. Open questions
 
-- Whether the roadmap comes from the user or is drafted by Claude in `docs/ROADMAP.md`.
 - Final snack list (the draft is in §7).
-- Image format and size for user photos. PNG with a transparent background, about 300×400, is a suggestion.
