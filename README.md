@@ -1,2 +1,39 @@
-### Vendor Reveal Party
+# Vendor Reveal Party
 
+A browser game inspired by the "Vendor Reveal Party" segment from *Good Mythical Morning*. Type a code on the keypad, watch the spiral turn, and see your snack drop into the tray. You can also play the guessing game: pick a secret snack, vend out the ones you've ruled out, and lock in your guess.
+
+> **Unofficial fan project.** It is not affiliated with or endorsed by *Good Mythical Morning* or Mythical Entertainment. Snack names and product images belong to their owners.
+
+**Status:** Planning. Development hasn't started yet. See the [roadmap](docs/ROADMAP.md).
+
+## Running locally
+
+Requires Node 24+.
+
+```bash
+npm install
+npm run dev      # start the dev server
+npm test         # run unit tests
+npm run build    # production build
+```
+
+> These commands will work once roadmap item 1 (project scaffold) is done.
+
+## How to play
+
+- Type a slot code (e.g. `D3`) on the keypad or your keyboard, then press **VEND** (or Enter).
+- **Pick secret snack** hides a random snack. Vend out the ones you rule out, then type a code and press **LOCK IN** to guess.
+- The question counter tracks your 7 questions.
+- **Reset** restocks the machine.
+
+## Customizing snacks
+
+- Edit `src/data/snacks.js` to change the snacks.
+- To add photos, put them at `public/snacks/<id>.png` (PNG with a transparent background, about 300×400). Snacks without a photo show a colored placeholder card.
+
+## Docs
+
+- [Project brief](docs/PROJECT_BRIEF.md): the full spec
+- [Roadmap](docs/ROADMAP.md): build order and "done when" criteria
+- [QA checklist](docs/QA_CHECKLIST.md)
+- [Decision log](docs/DECISIONS.md)
