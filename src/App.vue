@@ -5,6 +5,7 @@ import VendingMachine from './components/VendingMachine.vue'
 import Keypad from './components/Keypad.vue'
 import PhysicsLayer from './components/PhysicsLayer.vue'
 import NameTip from './components/NameTip.vue'
+import MuteButton from './components/MuteButton.vue'
 import { SNACKS } from './data/snacks.js'
 import { cabinetGeometry } from './logic/geometry.js'
 import { useFitScale } from './composables/useFitScale.js'
@@ -20,7 +21,7 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq))
 
 const snacksBySlot = Object.fromEntries(SNACKS.map((s) => [s.slot, s]))
 const game = createGame({ snacks: SNACKS })
-const { machine } = game
+const { machine, sound } = game
 const timings = computed(() => game.timings())
 const ledAlert = computed(() => !!machine.state.message)
 
@@ -41,6 +42,12 @@ const scale = useFitScale(machineArea, () => geo.value)
   <div class="layout" :class="{ compact }">
     <aside class="side">
       <GameTitle />
+      <div class="toolbar">
+        <button type="button" class="party-btn orange" @click="machine.reset()">
+          Reset machine
+        </button>
+        <MuteButton :muted="sound.muted.value" @toggle="sound.toggleMute()" />
+      </div>
     </aside>
 
     <main ref="machineArea" class="machine-area">
@@ -59,6 +66,7 @@ const scale = useFitScale(machineArea, () => geo.value)
             :geometry="geometry"
             :scale="scale"
             @show-name="showName"
+            @impact="sound.thunk"
           />
         </template>
         <template #panel>
@@ -102,6 +110,11 @@ const scale = useFitScale(machineArea, () => geo.value)
   padding-top: 16px;
   min-height: 0;
   overflow-y: auto;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .machine-area {
   min-width: 0;
