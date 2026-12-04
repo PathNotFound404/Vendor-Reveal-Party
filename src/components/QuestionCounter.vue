@@ -7,7 +7,7 @@ defineEmits(['next'])
 </script>
 
 <template>
-  <div class="counter" :class="{ done: n >= max }">
+  <div class="counter glass-card" :class="{ done: n >= max }">
     <div class="count" aria-live="polite">
       <span class="word">Question</span>
       <span class="num">{{ n }}</span>
@@ -29,31 +29,31 @@ defineEmits(['next'])
   grid-template-areas: 'count btn' 'pips btn';
   align-items: center;
   gap: 6px 14px;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: rgba(27, 19, 64, 0.55);
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  padding: 16px 18px;
   transition:
     border-color 0.3s,
     box-shadow 0.3s;
 }
 .counter.done {
-  border-color: var(--yellow);
-  box-shadow: 0 0 0 4px rgba(255, 214, 10, 0.25);
+  border-color: rgba(251, 122, 36, 0.7);
+  box-shadow: 0 0 0 4px rgba(251, 122, 36, 0.15);
 }
 .count {
   grid-area: count;
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-family: var(--chunky);
 }
 .word {
-  font-size: 1.1rem;
-  color: #d8ccff;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .num {
-  font-size: 2.1rem;
+  font-size: 2rem;
+  font-weight: 800;
   line-height: 1;
   color: var(--yellow);
 }
@@ -62,8 +62,9 @@ defineEmits(['next'])
   animation: pulse 1s ease-in-out infinite alternate;
 }
 .of {
-  font-size: 1.1rem;
-  color: #d8ccff;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 .pips {
   grid-area: pips;
@@ -72,9 +73,9 @@ defineEmits(['next'])
 }
 .pip {
   width: 18px;
-  height: 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
 }
 .pip.on {
   background: var(--yellow);
@@ -84,7 +85,7 @@ defineEmits(['next'])
 }
 .party-btn {
   grid-area: btn;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
 }
 @keyframes pulse {
   to {

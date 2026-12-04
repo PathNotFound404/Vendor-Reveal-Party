@@ -4,11 +4,12 @@ Notable decisions, newest first. Add one line per decision, with the date and th
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | Modern restyle: graphite cabinet with a light strip, dark lit interior, flat keys, frosted side cards, Inter for UI text, flat snack cards. The chunky yellow/orange title stays | The user found the first look too cheesy and asked for something more modern |
 | 2026-12-04 | Built all of v1 on one branch, `feature/v1`, with a commit per roadmap item | The user asked for the whole roadmap to be built on one branch while they were away |
 | 2026-12-04 | The machine is drawn at a fixed logical size (880×1180, or 640×1250 on phones) and scaled with a CSS transform | The DOM shelves and the physics world share one coordinate system, so snacks fall from exactly where they're drawn |
 | 2026-12-04 | Falling snacks shrink to 85% as they tip off | They look like they're falling back from the glass, and all 23 fit in the tray |
 | 2026-12-04 | Placeholder cards are drawn on a canvas and shared by the shelves and the physics layer | A snack looks the same before and after it drops |
-| 2026-12-04 | The machine's brand sign says "SNACK★O★MATIC" | An original name, so nothing is copied from the show |
+| 2026-12-04 | The machine's brand sign says "SNACK·O·MATIC" | An original name, so nothing is copied from the show |
 | 2026-12-04 | On phones, the question counter and secret snack panel sit below the keypad (scroll down) | The machine and keypad fit on the first screen |
 | 2026-12-04 | The "one snack left" prompt has a "Lock in" button that types the code + LOCK IN for you | It is a shortcut through the keypad, not a click-to-select |
 | 2026-12-04 | Vending the secret is a loss (sad sound); the reveal waits ~1.3 s for it to land | You ruled out the right answer, and the snack should land before the reveal |

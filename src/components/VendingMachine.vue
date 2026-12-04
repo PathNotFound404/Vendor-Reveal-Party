@@ -30,8 +30,9 @@ const shelves = computed(() => ROWS.map((_, i) => geo.value.glass.y + i * ROW_H 
       :style="{ width: `${geo.w}px`, height: `${geo.h}px`, transform: `scale(${scale})` }"
     >
       <div class="sign" :style="{ width: `${geo.w - 60}px` }">
-        <span>SNACK</span><span class="dot">★</span><span>O</span><span class="dot">★</span
-        ><span>MATIC</span>
+        <span class="light" aria-hidden="true"></span>
+        <span class="brand">Snack<span class="sep">·</span>O<span class="sep">·</span>Matic</span>
+        <span class="status" aria-hidden="true"><i></i>Ready</span>
       </div>
 
       <!-- Glass compartment -->
@@ -117,89 +118,119 @@ const shelves = computed(() => ROWS.map((_, i) => geo.value.glass.y + i * ROW_H 
   top: 0;
   left: 0;
   transform-origin: 0 0;
-  border-radius: 34px;
+  border-radius: 32px;
   background:
-    linear-gradient(100deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 30%),
-    linear-gradient(#e2382f, #b81d24 60%, #8f141c);
-  border: 6px solid #1b1340;
+    linear-gradient(105deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 28%),
+    linear-gradient(#23202e, #16141e 55%, #110f17);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 26px 0 -6px rgba(0, 0, 0, 0.35),
-    inset 0 4px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -10px 0 rgba(0, 0, 0, 0.25);
+    0 40px 80px -20px rgba(8, 3, 25, 0.8),
+    0 0 0 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .sign {
   position: absolute;
   left: 30px;
-  top: 22px;
-  height: 58px;
-  border-radius: 14px;
-  background: linear-gradient(#ffe45c, #ffc300);
-  border: 4px solid #1b1340;
-  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.15);
+  top: 26px;
+  height: 52px;
+  padding: 0 22px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-family: var(--chunky);
-  font-size: 36px;
-  color: #b81d24;
-  letter-spacing: 0.06em;
-  -webkit-text-stroke: 2px #1b1340;
-  paint-order: stroke fill;
+  justify-content: space-between;
+  border-radius: 14px;
+  background: #0d0b13;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
 }
-.sign .dot {
+.light {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #a78bfa, #ffd60a, #fb7a24, transparent);
+  box-shadow: 0 0 18px 2px rgba(167, 139, 250, 0.6);
+}
+.brand {
+  font-family: var(--ui);
+  font-weight: 800;
   font-size: 22px;
-  color: #f97316;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #f1edff;
+}
+.sep {
+  color: #ffd60a;
+  margin: 0 0.15em;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8d86a8;
+}
+.status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
 }
 
 .glass-back {
   position: absolute;
-  border-radius: 10px;
+  border-radius: 14px;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.55), transparent 70%),
-    linear-gradient(#d9d3f0, #b4aadb);
-  border: 5px solid #1b1340;
-  box-shadow: inset 0 0 40px rgba(27, 19, 64, 0.45);
+    radial-gradient(120% 60% at 50% -10%, rgba(196, 181, 253, 0.35), transparent 60%),
+    linear-gradient(#2b2640, #1d1a2b 60%, #17151f);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55);
 }
 .shelf {
   position: absolute;
-  height: 6px;
-  margin-top: -2px;
-  background: linear-gradient(#f3f4f6, #9ca3af);
-  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+  height: 3px;
+  margin-top: -1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.05));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
 }
 .glass-front {
   position: absolute;
   pointer-events: none;
-  border-radius: 10px;
-  background:
-    linear-gradient(
-      115deg,
-      rgba(255, 255, 255, 0) 18%,
-      rgba(255, 255, 255, 0.28) 22%,
-      rgba(255, 255, 255, 0.08) 30%,
-      rgba(255, 255, 255, 0) 34%,
-      rgba(255, 255, 255, 0) 58%,
-      rgba(255, 255, 255, 0.16) 61%,
-      rgba(255, 255, 255, 0) 66%
-    ),
-    linear-gradient(rgba(165, 180, 252, 0.08), rgba(165, 180, 252, 0.08));
-  border: 5px solid #1b1340;
+  border-radius: 14px;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.07) 38%,
+    rgba(255, 255, 255, 0) 46%,
+    rgba(255, 255, 255, 0) 70%,
+    rgba(255, 255, 255, 0.04) 74%,
+    rgba(255, 255, 255, 0) 78%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 .panel {
   position: absolute;
 }
 .lip {
   position: absolute;
-  height: 34px;
-  border-radius: 6px 6px 16px 16px;
-  background: linear-gradient(#3a2f6b, #1b1340);
-  border: 4px solid #0b0718;
-  color: #a89fd6;
-  font-family: var(--chunky);
-  font-size: 16px;
-  letter-spacing: 0.3em;
+  height: 30px;
+  border-radius: 6px 6px 18px 18px;
+  background: linear-gradient(#24212f, #17151f);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.35);
+  color: #6f6889;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.45em;
   display: flex;
   align-items: center;
   justify-content: center;

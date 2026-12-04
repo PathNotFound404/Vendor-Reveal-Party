@@ -39,17 +39,20 @@ defineEmits(['lock-in', 'dismiss'])
   gap: 6px;
   padding: 14px 18px 16px;
   text-align: center;
-  border-radius: 18px;
-  background: var(--navy);
-  border: 3px solid var(--yellow);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-radius: 20px;
+  background: rgba(24, 20, 36, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 214, 10, 0.45);
+  box-shadow: 0 20px 50px rgba(8, 3, 25, 0.6);
   animation: drop-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 strong {
-  font-family: var(--chunky);
-  font-weight: 400;
-  font-size: 1.35rem;
+  font-weight: 800;
+  font-size: 1.15rem;
   color: var(--yellow);
+}
+span {
+  color: var(--muted);
 }
 .actions {
   display: flex;

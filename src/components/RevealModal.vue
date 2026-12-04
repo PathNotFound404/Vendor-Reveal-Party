@@ -111,8 +111,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(20, 8, 45, 0.72);
-  backdrop-filter: blur(3px);
+  background: rgba(12, 5, 28, 0.7);
+  backdrop-filter: blur(8px);
   overflow: hidden;
 }
 .dialog {
@@ -124,12 +124,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   gap: 14px;
   padding: 26px 22px 22px;
   text-align: center;
-  border-radius: 26px;
-  background: linear-gradient(160deg, #5b21b6, #3b0f7a);
-  border: 4px solid var(--navy);
-  box-shadow:
-    0 10px 0 var(--navy),
-    0 20px 50px rgba(0, 0, 0, 0.5);
+  border-radius: 28px;
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(139, 92, 246, 0.35), transparent 70%),
+    #1a1724;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 80px rgba(5, 2, 15, 0.7);
   animation: pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 .title {
@@ -140,12 +140,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   line-height: 1;
   text-transform: uppercase;
   color: var(--yellow);
-  -webkit-text-stroke: 0.08em var(--navy);
+  -webkit-text-stroke: 0.05em var(--navy);
   paint-order: stroke fill;
-  text-shadow:
-    0.04em 0.04em 0 var(--navy),
-    0.08em 0.08em 0 var(--navy);
-  transform: rotate(-4deg);
+  text-shadow: 0.05em 0.06em 0 var(--navy);
+  transform: rotate(-3deg);
 }
 .dialog:not(.correct) .title {
   color: var(--orange);
@@ -156,7 +154,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   min-height: 150px;
   padding: 18px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 214, 10, 0.45), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 214, 10, 0.25), transparent 70%);
 }
 .art img {
   max-width: 60vw;
@@ -166,8 +164,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }
 .line {
   margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.4;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--muted);
 }
 .line strong {
   color: var(--yellow);

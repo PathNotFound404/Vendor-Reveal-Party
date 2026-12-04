@@ -7,9 +7,28 @@ defineEmits(['pick', 'give-up'])
 </script>
 
 <template>
-  <div class="secret" :class="{ active }">
+  <div class="secret glass-card" :class="{ active }">
     <div class="status">
-      <span class="icon" aria-hidden="true">{{ active ? '🤫' : '🎁' }}</span>
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path
+            v-if="active"
+            d="M12 5C6.5 5 3 12 3 12s3.5 7 9 7 9-7 9-7-3.5-7-9-7zm0 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM4 4l16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <path
+            v-else
+            d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
       <div>
         <div class="heading">{{ active ? 'Secret snack hidden!' : 'Secret snack' }}</div>
         <p class="hint">
@@ -41,13 +60,10 @@ defineEmits(['pick', 'give-up'])
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: rgba(27, 19, 64, 0.55);
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  padding: 16px 18px;
 }
 .secret.active {
-  border-color: var(--orange);
+  border-color: rgba(251, 122, 36, 0.6);
 }
 .status {
   display: flex;
@@ -55,19 +71,29 @@ defineEmits(['pick', 'give-up'])
   align-items: flex-start;
 }
 .icon {
-  font-size: 1.8rem;
-  line-height: 1;
-}
-.heading {
-  font-family: var(--chunky);
-  font-size: 1.2rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 214, 10, 0.12);
   color: var(--yellow);
 }
+.active .icon {
+  background: rgba(251, 122, 36, 0.14);
+  color: var(--orange);
+}
+.heading {
+  font-weight: 750;
+  font-size: 1.02rem;
+  color: var(--cream);
+}
 .hint {
-  margin: 4px 0 0;
-  font-size: 0.92rem;
-  line-height: 1.35;
-  color: #e4dcff;
+  margin: 3px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 .hint strong {
   color: var(--orange);

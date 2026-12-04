@@ -97,56 +97,49 @@ function kind(key) {
 }
 .keypad.panel {
   height: 100%;
-  padding: 22px 18px;
-  background: linear-gradient(160deg, #3a2f6b, #241b4d);
-  border-radius: 14px;
-  border: 3px solid #120d2c;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.15),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.3);
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: linear-gradient(#1d1a27, #15131c);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .keypad.strip {
   gap: 8px;
   padding: 10px;
-  background: linear-gradient(160deg, #3a2f6b, #241b4d);
-  border-radius: 16px;
-  border: 3px solid #120d2c;
+  border-radius: 20px;
+  background: linear-gradient(#1f1c2a, #15131c);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16px 40px rgba(8, 3, 25, 0.5);
 }
 
 .led {
   position: relative;
-  height: 70px;
-  border-radius: 10px;
-  background: #160a08;
-  border: 3px solid #0a0614;
-  box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.8),
-    0 1px 0 rgba(255, 255, 255, 0.15);
+  height: 64px;
+  border-radius: 12px;
+  background: radial-gradient(120% 100% at 50% 0%, #1b1408, #0a0806);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--led-font);
-  font-size: 52px;
-  letter-spacing: 0.08em;
+  font-size: 46px;
+  letter-spacing: 0.1em;
   color: var(--led);
-  text-shadow:
-    0 0 6px rgba(255, 93, 58, 0.9),
-    0 0 14px rgba(255, 93, 58, 0.5);
+  text-shadow: 0 0 10px rgba(255, 176, 32, 0.65);
   overflow: hidden;
 }
 .strip .led {
-  height: 48px;
-  font-size: 38px;
+  height: 46px;
+  font-size: 36px;
 }
 .led.alert {
-  color: #ffd60a;
-  text-shadow:
-    0 0 6px rgba(255, 214, 10, 0.9),
-    0 0 14px rgba(255, 214, 10, 0.5);
+  color: #ff5a4e;
+  text-shadow: 0 0 10px rgba(255, 90, 78, 0.7);
 }
 .led-ghost {
   position: absolute;
-  color: rgba(255, 93, 58, 0.12);
+  color: rgba(255, 176, 32, 0.1);
   text-shadow: none;
 }
 .led-text {
@@ -155,55 +148,75 @@ function kind(key) {
 
 .keys {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 .strip .keys {
   gap: 6px;
 }
 .key {
-  height: 52px;
-  border-radius: 10px;
-  border: 2px solid #0e0a22;
-  background: linear-gradient(#f4f1ff, #cfc8ec);
-  color: #1b1340;
-  font-family: var(--chunky);
-  font-size: 22px;
+  height: 50px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(#34303f, #2a2734);
+  color: #f1edff;
+  font-family: var(--ui);
+  font-weight: 650;
+  font-size: 19px;
   box-shadow:
-    0 4px 0 #0e0a22,
-    inset 0 2px 0 rgba(255, 255, 255, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 4px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   transition:
     transform 0.06s,
-    box-shadow 0.06s;
+    background 0.12s,
+    box-shadow 0.12s;
   touch-action: manipulation;
 }
 .strip .key {
   height: 46px;
-  font-size: 19px;
+  font-size: 17px;
+}
+.key:hover:not(:disabled) {
+  background: linear-gradient(#3d394a, #312d3c);
 }
 .key:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 1px 0 #0e0a22,
-    inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  transform: scale(0.95);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 .key.letter {
-  background: linear-gradient(#fff3b0, #ffd60a);
+  color: var(--yellow);
 }
 .key.clear {
-  font-size: 18px;
-  background: linear-gradient(#e5e7eb, #9ca3af);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #a9a2c4;
 }
 .key.vend {
-  background: linear-gradient(#6ee7a0, #16a34a);
-  color: #052e16;
+  background: linear-gradient(#ffe14d, #ffc800);
+  color: #1a1206;
+  border-color: transparent;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  box-shadow: 0 6px 18px rgba(255, 200, 0, 0.25);
+}
+.key.vend:hover {
+  background: linear-gradient(#ffe766, #ffd01a);
 }
 .key.lock {
-  background: linear-gradient(#ffb37a, #f97316);
-  font-size: 19px;
+  background: transparent;
+  color: var(--orange);
+  border: 1px solid rgba(251, 122, 36, 0.6);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  box-shadow: none;
+}
+.key.lock:hover:not(:disabled) {
+  background: rgba(251, 122, 36, 0.12);
 }
 .key:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
@@ -211,11 +224,11 @@ function kind(key) {
   margin-top: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  color: #a89fd6;
-  font-size: 11px;
+  gap: 10px;
+  color: #6f6889;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
   text-align: center;
 }
 .coin,
@@ -223,31 +236,32 @@ function kind(key) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 6px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.2);
+  gap: 8px;
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 .coin-slot {
-  width: 8px;
-  height: 34px;
-  border-radius: 4px;
-  background: #0a0614;
-  box-shadow: 0 0 0 4px #4b4380;
+  width: 6px;
+  height: 30px;
+  border-radius: 3px;
+  background: #050407;
+  box-shadow: 0 0 0 3px #2c2838;
 }
 .bill-slot {
-  width: 70px;
-  height: 8px;
-  margin: 13px 0;
-  border-radius: 4px;
-  background: #0a0614;
-  box-shadow: 0 0 0 4px #4b4380;
+  width: 64px;
+  height: 6px;
+  margin: 12px 0;
+  border-radius: 3px;
+  background: #050407;
+  box-shadow: 0 0 0 3px #2c2838;
 }
 .return {
   grid-column: span 2;
-  padding: 16px 6px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.28);
-  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5);
+  padding: 14px 6px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 </style>

@@ -28,12 +28,12 @@ defineExpose({ show })
   z-index: 50;
   transform: translate(-50%, calc(-100% - 14px));
   padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--navy);
-  border: 2px solid var(--yellow);
+  border-radius: 999px;
+  background: rgba(20, 17, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--cream);
-  font-family: var(--chunky);
-  font-size: 1rem;
+  font-weight: 650;
+  font-size: 0.9rem;
   white-space: nowrap;
   pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);

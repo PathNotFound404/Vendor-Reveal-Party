@@ -12,7 +12,7 @@ const withPhoto = new Set(photoIds)
 /** Becomes true once the web fonts load, so placeholders redraw with them. */
 export const fontsReady = ref(false)
 if (typeof document !== 'undefined' && document.fonts) {
-  Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.ready]).then(() => {
+  Promise.all([document.fonts.load('800 40px "Inter Variable"'), document.fonts.ready]).then(() => {
     placeholderCache.clear()
     fontsReady.value = true
   })
@@ -106,88 +106,67 @@ function shade(hex, amount) {
   return `rgb(${r},${g},${b})`
 }
 
-function crimpedPath(ctx, w, h, crimp, vertical) {
-  // A wrapper with zig-zag crimped ends: top & bottom if vertical, else left & right.
-  const teeth = vertical ? Math.max(4, Math.round(w / 9)) : Math.max(3, Math.round(h / 9))
-  ctx.beginPath()
-  if (vertical) {
-    const step = w / teeth
-    ctx.moveTo(0, crimp)
-    for (let i = 0; i < teeth; i++) {
-      ctx.lineTo(i * step + step / 2, 0)
-      ctx.lineTo((i + 1) * step, crimp)
-    }
-    ctx.bezierCurveTo(w + 3, h * 0.35, w + 3, h * 0.65, w, h - crimp)
-    for (let i = teeth; i > 0; i--) {
-      ctx.lineTo(i * step - step / 2, h)
-      ctx.lineTo((i - 1) * step, h - crimp)
-    }
-    ctx.bezierCurveTo(-3, h * 0.65, -3, h * 0.35, 0, crimp)
-  } else {
-    const step = h / teeth
-    ctx.moveTo(crimp, 0)
-    ctx.lineTo(w - crimp, 0)
-    for (let i = 0; i < teeth; i++) {
-      ctx.lineTo(w, i * step + step / 2)
-      ctx.lineTo(w - crimp, (i + 1) * step)
-    }
-    ctx.lineTo(crimp, h)
-    for (let i = teeth; i > 0; i--) {
-      ctx.lineTo(0, i * step - step / 2)
-      ctx.lineTo(crimp, (i - 1) * step)
-    }
+function seam(ctx, x, y, w, h) {
+  // A crimped seam: darker band with fine ridges.
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'
+  ctx.fillRect(x, y, w, h)
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'
+  const vertical = w >= h
+  const n = Math.floor((vertical ? w : h) / 3)
+  for (let i = 0; i < n; i++) {
+    if (vertical) ctx.fillRect(x + i * 3, y, 1, h)
+    else ctx.fillRect(x, y + i * 3, w, 1)
   }
-  ctx.closePath()
 }
 
 function drawPlaceholder(ctx, snack, w, h) {
   const base = snack.color
-  const edge = shade(base, -0.28)
-  const pad = 1.5
+  const pad = 1
   ctx.save()
   ctx.translate(pad, pad)
   const iw = w - pad * 2
   const ih = h - pad * 2
+  const upright = ih >= iw
 
-  if (snack.shape === 'box') {
-    const r = 4
-    ctx.beginPath()
-    ctx.roundRect(0, 0, iw, ih, r)
-  } else {
-    const vertical = snack.shape === 'bag' || ih > iw
-    const crimp = Math.min(iw, ih) * (snack.shape === 'bag' ? 0.09 : 0.12)
-    crimpedPath(ctx, iw, ih, crimp, vertical)
-  }
+  const radius =
+    snack.shape === 'box' ? 6 : snack.shape === 'bar' ? Math.min(iw, ih) * 0.28 : Math.min(iw, ih) * 0.16
+  ctx.beginPath()
+  ctx.roundRect(0, 0, iw, ih, radius)
 
-  // Body with a glossy sheen.
-  const g = ctx.createLinearGradient(0, 0, iw, ih)
-  g.addColorStop(0, shade(base, 0.12))
-  g.addColorStop(0.55, base)
-  g.addColorStop(1, shade(base, -0.12))
+  const g = ctx.createLinearGradient(0, 0, 0, ih)
+  g.addColorStop(0, shade(base, 0.1))
+  g.addColorStop(1, shade(base, -0.1))
   ctx.fillStyle = g
   ctx.fill()
-  ctx.lineWidth = 2
-  ctx.strokeStyle = edge
-  ctx.stroke()
 
   ctx.save()
   ctx.clip()
   if (snack.shape === 'box') {
-    // Top flap and a shaded side.
-    ctx.fillStyle = 'rgba(0,0,0,0.16)'
-    ctx.fillRect(iw * 0.82, 0, iw * 0.18, ih)
-    ctx.fillStyle = 'rgba(255,255,255,0.22)'
-    ctx.fillRect(0, 0, iw, ih * 0.1)
+    ctx.fillStyle = 'rgba(0,0,0,0.14)'
+    ctx.fillRect(iw * 0.84, 0, iw * 0.16, ih)
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'
+    ctx.fillRect(0, 0, iw, Math.max(4, ih * 0.06))
   } else {
-    // Vertical shine stripe.
-    const s = ctx.createLinearGradient(0, 0, iw, 0)
-    s.addColorStop(0.12, 'rgba(255,255,255,0)')
-    s.addColorStop(0.22, 'rgba(255,255,255,0.4)')
-    s.addColorStop(0.32, 'rgba(255,255,255,0)')
-    ctx.fillStyle = s
-    ctx.fillRect(0, 0, iw, ih)
+    const k = Math.max(4, Math.min(iw, ih) * (snack.shape === 'bag' ? 0.1 : 0.14))
+    if (snack.shape === 'bag' || upright) {
+      seam(ctx, 0, 0, iw, k)
+      seam(ctx, 0, ih - k, iw, k)
+    } else {
+      seam(ctx, 0, 0, k, ih)
+      seam(ctx, iw - k, 0, k, ih)
+    }
   }
+  // Soft diagonal sheen.
+  const sheen = ctx.createLinearGradient(0, 0, iw, ih)
+  sheen.addColorStop(0, 'rgba(255,255,255,0.28)')
+  sheen.addColorStop(0.4, 'rgba(255,255,255,0)')
+  ctx.fillStyle = sheen
+  ctx.fillRect(0, 0, iw, ih)
   ctx.restore()
+
+  ctx.lineWidth = 1
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)'
+  ctx.stroke()
 
   drawLabel(ctx, snack.name, iw, ih)
   ctx.restore()
@@ -195,34 +174,31 @@ function drawPlaceholder(ctx, snack, w, h) {
 
 function drawLabel(ctx, text, w, h) {
   const sideways = h > w * 1.6 // narrow upright items: run the name up the side
-  const boxW = (sideways ? h : w) * 0.84
-  const boxH = (sideways ? w : h) * 0.8
+  const boxW = (sideways ? h : w) * 0.78
+  const boxH = (sideways ? w : h) * 0.7
 
   ctx.save()
   ctx.translate(w / 2, h / 2)
   if (sideways) ctx.rotate(-Math.PI / 2)
 
-  const family = '"Lilita One", "Arial Black", sans-serif'
-  let size = Math.min(22, boxH * 0.42)
+  const family = '"Inter Variable", "Segoe UI", system-ui, sans-serif'
+  let size = Math.min(17, boxH * 0.36)
   let lines
-  for (; size >= 7; size -= 0.5) {
-    ctx.font = `${size}px ${family}`
-    lines = wrap(ctx, text.toUpperCase(), boxW)
-    if (lines.length * size * 1.02 <= boxH && lines.every((l) => ctx.measureText(l).width <= boxW))
+  for (; size >= 6; size -= 0.5) {
+    ctx.font = `800 ${size}px ${family}`
+    lines = wrap(ctx, text, boxW)
+    if (lines.length * size * 1.1 <= boxH && lines.every((l) => ctx.measureText(l).width <= boxW))
       break
   }
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.lineJoin = 'round'
-  ctx.lineWidth = Math.max(2, size * 0.22)
-  ctx.strokeStyle = '#1b1340'
   ctx.fillStyle = '#ffffff'
-  const lh = size * 1.02
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'
+  ctx.shadowBlur = 3
+  ctx.shadowOffsetY = 1
+  const lh = size * 1.1
   const top = -((lines.length - 1) * lh) / 2
-  lines.forEach((line, i) => {
-    ctx.strokeText(line, 0, top + i * lh)
-    ctx.fillText(line, 0, top + i * lh)
-  })
+  lines.forEach((line, i) => ctx.fillText(line, 0, top + i * lh))
   ctx.restore()
 }
 

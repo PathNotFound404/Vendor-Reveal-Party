@@ -121,7 +121,7 @@ Row E (wide):    E1   E2   E3   E4
 
 - Purple party theme taken from the title card in the reference image: a deep purple background with curved light bands, and chunky **yellow and orange** title text with a dark navy outline and shadow.
 - The title text "VENDOR REVEAL PARTY" is recreated in CSS/SVG in that style. The show's logo image is not copied.
-- The vending machine is a cartoon design: a glossy body, a glass front with a reflection, visible spirals, a keypad panel on the right, and the pickup tray at the bottom.
+- The vending machine has a sleek, modern look: a dark graphite cabinet with a thin light strip, a lit dark interior, thin chrome spirals, flat keys on a keypad panel on the right, and the pickup tray at the bottom. UI text uses Inter; only the title uses the chunky display font.
 - Desktop first, but it must still fit and work on a phone, with the machine scaled down and the keypad below it.
 
 ## 6. Sound

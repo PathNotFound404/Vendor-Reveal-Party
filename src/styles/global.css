@@ -1,13 +1,17 @@
 :root {
-  --purple-deep: #2a0b57;
-  --purple: #4c1d95;
-  --purple-light: #7c3aed;
+  --purple-deep: #1a0b38;
+  --purple: #3b1680;
+  --purple-light: #8b5cf6;
   --navy: #1b1340;
   --yellow: #ffd60a;
-  --orange: #f97316;
-  --cream: #fff7e0;
-  --led: #ff5d3a;
+  --orange: #fb7a24;
+  --cream: #f6f2ff;
+  --muted: #b9b0d6;
+  --led: #ffb020;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-border: rgba(255, 255, 255, 0.1);
   --chunky: 'Lilita One', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+  --ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --led-font: 'VT323', ui-monospace, 'Courier New', monospace;
   color-scheme: dark;
 }
@@ -25,18 +29,20 @@ body {
 }
 
 body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--ui);
   color: var(--cream);
   background-color: var(--purple-deep);
-  /* Curved light bands, like the show's title card. */
   background-image:
+    radial-gradient(60% 50% at 70% 40%, rgba(139, 92, 246, 0.28), transparent 70%),
+    radial-gradient(50% 60% at 10% 10%, rgba(59, 22, 128, 0.9), transparent 70%),
     repeating-radial-gradient(
       circle at -10% 130%,
-      rgba(255, 255, 255, 0) 0 70px,
-      rgba(255, 255, 255, 0.035) 70px 140px
+      rgba(255, 255, 255, 0) 0 90px,
+      rgba(255, 255, 255, 0.018) 90px 180px
     ),
-    radial-gradient(ellipse at 30% 20%, #6d28d9 0%, var(--purple) 40%, var(--purple-deep) 100%);
+    linear-gradient(160deg, #2a0f5c, var(--purple-deep) 60%, #120728);
   background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
 }
@@ -51,8 +57,8 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 2px;
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
 }
 
 .visually-hidden {
@@ -64,45 +70,62 @@ button {
   white-space: nowrap;
 }
 
-/* Chunky party button used outside the machine. */
+/* Frosted panel used for the side cards. */
+.glass-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(10, 4, 30, 0.35);
+}
+
+/* Pill buttons outside the machine. */
 .party-btn {
-  font-family: var(--chunky);
-  font-size: 1.05rem;
-  letter-spacing: 0.02em;
+  font-family: var(--ui);
+  font-weight: 650;
+  font-size: 0.95rem;
+  letter-spacing: 0.005em;
   min-height: 44px;
-  padding: 0.5em 1.1em;
-  border: 3px solid var(--navy);
-  border-radius: 14px;
+  padding: 0.55em 1.2em;
+  border: 1px solid transparent;
+  border-radius: 999px;
   background: var(--yellow);
-  color: var(--navy);
-  box-shadow: 0 4px 0 var(--navy);
+  color: #1a1206;
+  box-shadow: 0 6px 18px rgba(255, 214, 10, 0.22);
   cursor: pointer;
   transition:
-    transform 0.08s,
-    box-shadow 0.08s,
+    transform 0.12s,
+    box-shadow 0.15s,
+    background-color 0.15s,
     filter 0.15s;
 }
 .party-btn:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.07);
+  transform: translateY(-1px);
 }
 .party-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--navy);
+  transform: translateY(0) scale(0.98);
 }
 .party-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   transform: none;
-  box-shadow: 0 4px 0 var(--navy);
+  filter: none;
 }
 .party-btn.orange {
   background: var(--orange);
+  color: #1f0d02;
+  box-shadow: 0 6px 18px rgba(251, 122, 36, 0.25);
 }
 .party-btn.ghost {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
   color: var(--cream);
-  border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+.party-btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -110,5 +133,8 @@ button {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+  }
+  .party-btn:hover {
+    transform: none;
   }
 }

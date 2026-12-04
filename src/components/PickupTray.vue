@@ -21,13 +21,11 @@ defineProps({
 <style scoped>
 .tray {
   position: absolute;
-  border-radius: 12px 12px 18px 18px;
+  border-radius: 14px 14px 20px 20px;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
-    linear-gradient(#0b0718, #1d1640 70%, #2a2157);
-  border: 4px solid #0b0718;
-  box-shadow:
-    inset 0 18px 30px rgba(0, 0, 0, 0.75),
-    inset 0 -6px 0 rgba(255, 255, 255, 0.05);
+    radial-gradient(80% 50% at 50% 0%, rgba(167, 139, 250, 0.12), transparent 70%),
+    linear-gradient(#0a0910, #15131d 70%, #1c1a26);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 20px 36px rgba(0, 0, 0, 0.8);
 }
 </style>

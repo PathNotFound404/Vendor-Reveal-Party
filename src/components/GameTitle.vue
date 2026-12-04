@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  transform: rotate(-7deg) skewX(-6deg);
+  transform: rotate(-5deg) skewX(-4deg);
   font-family: var(--chunky);
   font-weight: 400;
   text-transform: uppercase;
@@ -23,15 +23,11 @@
   user-select: none;
 }
 .line {
-  -webkit-text-stroke: 0.08em var(--navy);
+  -webkit-text-stroke: 0.06em var(--navy);
   paint-order: stroke fill;
   text-shadow:
-    0.02em 0.02em 0 var(--navy),
-    0.04em 0.04em 0 var(--navy),
-    0.06em 0.06em 0 var(--navy),
-    0.08em 0.08em 0 var(--navy),
-    0.1em 0.1em 0 var(--navy),
-    0.12em 0.12em 0.04em rgba(0, 0, 0, 0.35);
+    0.05em 0.06em 0 var(--navy),
+    0 0.2em 0.5em rgba(10, 4, 30, 0.45);
 }
 .line:nth-child(2) {
   margin-left: 0.18em;

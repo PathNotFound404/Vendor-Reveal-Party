@@ -170,16 +170,17 @@ const keypadProps = computed(() => ({
   gap: 10px;
 }
 .help {
-  font-size: 0.92rem;
-  line-height: 1.45;
-  color: #ddd3ff;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
 }
 .help h2 {
-  margin: 0 0 4px;
-  font-family: var(--chunky);
-  font-weight: 400;
-  font-size: 1.15rem;
-  color: var(--yellow);
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream);
 }
 .help p {
   margin: 0 0 8px;
@@ -187,8 +188,9 @@ const keypadProps = computed(() => ({
 kbd {
   padding: 1px 6px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--cream);
   font-family: inherit;
   font-size: 0.85em;
   white-space: nowrap;

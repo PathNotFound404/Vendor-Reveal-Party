@@ -51,9 +51,9 @@ function showName(event) {
     >
       <defs>
         <linearGradient :id="`wire-${code}`" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#f4f4f5" />
-          <stop offset="0.5" stop-color="#9ca3af" />
-          <stop offset="1" stop-color="#e5e7eb" />
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.9" />
+          <stop offset="0.5" stop-color="#8b8aa0" stop-opacity="0.7" />
+          <stop offset="1" stop-color="#d4d4dc" stop-opacity="0.85" />
         </linearGradient>
       </defs>
       <g class="coil-turn">
@@ -61,7 +61,7 @@ function showName(event) {
           d="M 0 -22 A 22 22 0 1 1 -19 11 A 30 30 0 0 1 4 -34 A 40 40 0 1 1 -40 6 L -47 9"
           fill="none"
           :stroke="`url(#wire-${code})`"
-          stroke-width="4.5"
+          stroke-width="3"
           stroke-linecap="round"
         />
       </g>
@@ -97,6 +97,7 @@ function showName(event) {
   left: 50%;
   top: 108px;
   transform: translate(-50%, -50%) scaleY(0.32);
+  opacity: 0.7;
   filter: drop-shadow(0 3px 1px rgba(0, 0, 0, 0.35));
   pointer-events: none;
 }
@@ -119,7 +120,7 @@ function showName(event) {
   bottom: 38px; /* stands on the shelf at y = 112 */
   transform: translateX(-50%);
   transform-origin: 50% 100%;
-  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45));
   cursor: help;
   user-select: none;
   transition: transform var(--tip-ms) ease-in;
@@ -139,25 +140,28 @@ function showName(event) {
 
 .label {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  top: 118px;
-  height: 22px;
-  border-radius: 4px;
-  background: #1b1340;
-  border: 2px solid #2e2363;
+  left: 50%;
+  top: 120px;
+  transform: translateX(-50%);
+  min-width: 40px;
+  height: 20px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(10, 9, 16, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .code {
-  font-family: var(--led-font);
-  font-size: 22px;
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 12px;
   line-height: 1;
-  color: #ffd60a;
-  letter-spacing: 0.06em;
+  color: #e9e4ff;
+  letter-spacing: 0.12em;
 }
 .label.sold .code {
-  color: #6b6497;
+  color: #5e5876;
 }
 </style>
