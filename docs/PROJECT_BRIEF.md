@@ -1,6 +1,6 @@
 # Vendor Reveal Party: Project Brief
 
-**Status:** Planning, v1 not started. Ready for development.
+**Status:** v1 built on `feature/v1`, awaiting manual testing.
 **Last updated:** 2026-12-04
 
 Related docs: [ROADMAP.md](ROADMAP.md) · [DECISIONS.md](DECISIONS.md) · [QA_CHECKLIST.md](QA_CHECKLIST.md)
@@ -33,7 +33,7 @@ v1 is a **single-player sandbox**: one person uses a good-looking, interactive v
 - **Physics-based falling.** The snack tips off the spiral, falls past the rows below, bounces, and piles up in the tray at the bottom.
 - Each slot holds **one item**. Once vended, the slot stays visibly empty, so the snacks still in play are easy to see.
 - A **7-question counter**: a tracker that goes 1 to 7 with a "next question" control.
-- An **optional secret snack**: a "Pick secret snack" button picks one at random. The player locks in a guess with the keypad, and a reveal shows whether they got it. The main mode is still free vending.
+- An **optional secret snack**: player 2 chooses one (or asks for a random one) while the guesser looks away. The player locks in a guess with the keypad, and a reveal shows whether they got it. The main mode is still free vending.
 - Synthesized **sound effects** with a mute toggle.
 - A **reset machine** button that restocks everything.
 
@@ -94,8 +94,8 @@ Row E (wide):    E1   E2   E3   E4
 ### Vend sequence
 
 1. The keypad beeps and the display shows the code.
-2. The spiral in the slot turns (animated) with a motor whirr.
-3. The snack tips forward off the spiral, and a physics body is created at the slot's position.
+2. The spiral in the slot makes one full turn (animated) with a motor whirr. The spiral is drawn as a 3D helix, and the snack slides forward with it by one turn.
+3. When the spiral stops, the snack slips off the front, and a physics body takes over at exactly the same position, size and angle. A snack is the same size on the shelf, while falling and in the tray.
 4. It falls past the rows below, bounces, and lands in the tray with a thunk.
 5. Vended snacks stay in the tray and pile up. Clicking a snack in the tray shows its name.
 
@@ -103,7 +103,9 @@ Row E (wide):    E1   E2   E3   E4
 
 ### Secret snack (optional)
 
-- "Pick secret snack" selects one snack at random from the slots that are still full, and hides it.
+- "Pick secret snack" opens a picker showing the snacks still in the machine. **Player 2** chooses one while the guesser looks away ("Surprise me" picks one at random), and it is hidden.
+- While a secret is hidden, player 2 can press and hold **Hold to peek** to see it.
+- "Restock & play again" restocks the machine and opens the picker again.
 - The player vends snacks out. To guess, they type a slot code and press **LOCK IN** (instead of VEND).
 - When only one snack is left, the game prompts the player once to lock it in.
 - The reveal screen shows the secret snack and whether the guess was right.
@@ -121,7 +123,7 @@ Row E (wide):    E1   E2   E3   E4
 
 - Purple party theme taken from the title card in the reference image: a deep purple background with curved light bands, and chunky **yellow and orange** title text with a dark navy outline and shadow.
 - The title text "VENDOR REVEAL PARTY" is recreated in CSS/SVG in that style. The show's logo image is not copied.
-- The vending machine is a cartoon design: a glossy body, a glass front with a reflection, visible spirals, a keypad panel on the right, and the pickup tray at the bottom.
+- The vending machine has a sleek, modern look: a dark graphite cabinet with a thin light strip, a lit dark interior, thin chrome spirals, flat keys on a keypad panel on the right, and the pickup tray at the bottom. UI text uses Inter; only the title uses the chunky display font.
 - Desktop first, but it must still fit and work on a phone, with the machine scaled down and the keypad below it.
 
 ## 6. Sound
@@ -194,25 +196,37 @@ Node v24 and npm 11 are available on the dev machine.
 
 **Target browsers:** the latest Chrome, Edge, Firefox and Safari on desktop, plus Safari on iOS and Chrome on Android.
 
-### Planned structure
+### Structure
 
 ```
+build/snack-photos-plugin.js  # Vite plugin: which snacks have a photo (no 404s)
 src/
-  App.vue
+  App.vue                # page layout (desktop sidebar / phone stack), wiring
   components/
-    VendingMachine.vue   # cabinet, rows, slots, glass; hosts the physics layer
+    GameTitle.vue        # CSS-recreated title
+    VendingMachine.vue   # cabinet, rows, glass, panel; hosts the physics layer
     SnackSlot.vue        # spiral, snack image or placeholder, code label
-    PhysicsLayer.vue     # Matter.js canvas over the whole machine front
-    PickupTray.vue       # tray visuals (floor/walls drawn to match the physics)
-    Keypad.vue           # LED display + buttons
+    PhysicsLayer.vue     # Matter.js canvas over the whole cabinet
+    PickupTray.vue       # tray visuals (floor/walls match the physics)
+    Keypad.vue           # LED display + buttons (panel or phone strip)
     QuestionCounter.vue
-    SecretSnack.vue      # pick, lock in, reveal
+    SecretSnack.vue      # pick / peek / give up
+    SecretPicker.vue     # player 2 chooses the secret snack
+    HowToPlay.vue        # collapsible help
+    PromptBanner.vue     # "one snack left" and "time to lock in" prompts
+    RevealModal.vue      # the reveal screen
+    MuteButton.vue, NameTip.vue
+  art/snackArt.js        # photos + canvas-drawn placeholder cards
   data/snacks.js
+  logic/                 # pure JS: layout, keypad rules, geometry, emitter
   composables/
-    useMachine.js        # slot state, keypad input rules, vend queue
+    useGame.js           # wires machine, sound, counter, secret, prompts, reveal
+    useMachine.js        # slot state, keypad, messages, vend sequence
     usePhysics.js        # Matter.js world, bodies per shape
     useSecretSnack.js    # pick, lock in, reveal logic
+    useQuestionCounter.js
     useSound.js          # WebAudio effects + mute
+    useKeyboard.js, useFitScale.js, useReducedMotion.js
 tests/                   # Vitest unit tests
 public/snacks/           # user-supplied photos (<id>.png)
 docs/
